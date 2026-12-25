@@ -1,0 +1,68 @@
+{% load static %}
+<!DOCTYPE html>
+<html data-layout="mobile" data-page="disease" data-server-lang="{{ current_language }}" data-auth="1" lang="{{ current_lang_iso }}">
+<head>
+  <title>CropCare AI — Disease Report</title>
+  {% include 'cropcare/_head_assets.html' %}
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+<div class="min-h-screen flex flex-col pb-24">
+  <header class="bg-warm-cream border-b border-outline-variant px-gutter-md py-gutter-sm flex items-center justify-between sticky top-0 z-30">
+    <a href="{% url 'cropcare:assistant' %}" class="inline-flex items-center gap-1 text-primary font-label text-label-md">
+      <span aria-hidden="true" class="material-symbols-outlined text-title-lg">arrow_back</span>
+      <span>Back to Chat</span>
+    </a>
+    <a href="{% url 'cropcare:scan' %}" class="px-3 py-1 rounded bg-primary text-on-primary font-label text-label-sm">Scan Leaf</a>
+  </header>
+
+  <main class="flex-1 p-gutter-md flex flex-col gap-gutter-md">
+    <p id="disease-voice-status" role="status" class="text-body-sm text-warning font-label"></p>
+    {% if scan and disease_info %}
+    <div id="disease-report-content" class="flex flex-col gap-gutter-md">
+      <section class="bg-warm-cream rounded-lg border border-outline-variant overflow-hidden shadow-sm">
+        <img alt="{{ disease_info.display_name }}" class="w-full h-52 object-cover" src="{{ scan_image_url }}"/>
+        <div class="p-gutter-md flex flex-col gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-light-green text-on-light-green font-label text-label-sm no-i18n">{{ disease_info.crop }}</span>
+            <span class="px-2.5 py-0.5 rounded-full font-label text-label-sm tabular-nums {% if is_uncertain %}bg-warning-container text-on-warning-container{% else %}bg-primary text-on-primary{% endif %}">{{ scan.confidence|floatformat:1 }}% Confidence</span>
+          </div>
+          <h1 class="font-headline text-display-lg-mobile text-on-surface no-i18n">{{ disease_info.disease }}</h1>
+          <p class="text-body-sm text-on-surface-variant">{{ disease_info.summary }}</p>
+          <p class="text-label-sm p-2 rounded {% if is_uncertain %}bg-warning-container text-on-warning-container{% else %}bg-light-green text-on-light-green{% endif %}">
+            {% if is_uncertain %}Low confidence — please upload a clearer daylight close-up and consult an agricultural expert.{% else %}AI model score (not a confirmed diagnosis){% endif %}
+          </p>
+          <button type="button" data-cc-speak-target="#disease-report-content" class="w-full min-h-11 px-4 py-2 bg-light-green text-on-light-green border border-outline-variant rounded font-label text-label-md flex items-center justify-center gap-2 cursor-pointer">
+            <span aria-hidden="true" class="material-symbols-outlined text-title-lg">volume_up</span>
+            <span class="cc-speak-label">Listen to Explanation</span>
+          </button>
+        </div>
+      </section>
+      <article class="bg-warm-cream rounded-md border border-outline-variant p-gutter-md">
+        <h2 class="font-headline text-title-md text-on-surface mb-1">Symptoms</h2>
+        <ul class="list-disc pl-5 text-body-sm text-on-surface-variant space-y-1">{% for s in disease_info.symptoms %}<li>{{ s }}</li>{% endfor %}</ul>
+      </article>
+      <article class="bg-warm-cream rounded-md border border-outline-variant p-gutter-md">
+        <h2 class="font-headline text-title-md text-on-surface mb-1">Causes</h2>
+        <ul class="list-disc pl-5 text-body-sm text-on-surface-variant space-y-1">{% for c in disease_info.causes %}<li>{{ c }}</li>{% endfor %}</ul>
+      </article>
+      <article class="bg-light-green rounded-md border border-outline-variant p-gutter-md">
+        <h2 class="font-headline text-title-md text-on-light-green mb-1">Treatment Recommendations</h2>
+        <ul class="list-disc pl-5 text-body-sm text-on-light-green space-y-1">{% for m in disease_info.management %}<li>{{ m }}</li>{% endfor %}</ul>
+      </article>
+      <article class="bg-warm-cream rounded-md border border-outline-variant p-gutter-md">
+        <h2 class="font-headline text-title-md text-on-surface mb-1">Prevention Tips</h2>
+        <ul class="list-disc pl-5 text-body-sm text-on-surface-variant space-y-1">{% for p in disease_info.prevention %}<li>{{ p }}</li>{% endfor %}</ul>
+      </article>
+    </div>
+    {% else %}
+    <section class="bg-warm-cream rounded-lg border border-outline-variant p-gutter-lg text-center flex flex-col items-center gap-3">
+      <span aria-hidden="true" class="material-symbols-outlined text-4xl text-primary">photo_camera</span>
+      <h1 class="font-headline text-title-lg text-on-surface">No leaf scan uploaded yet</h1>
+      <a href="{% url 'cropcare:scan' %}" class="px-5 py-2.5 rounded bg-primary text-on-primary font-label text-label-md">Upload Leaf Photo</a>
+    </section>
+    {% endif %}
+  </main>
+  {% include 'cropcare/_mobile_nav.html' with active='assistant' %}
+</div>
+</body>
+</html>

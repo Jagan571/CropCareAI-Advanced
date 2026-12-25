@@ -1,0 +1,68 @@
+{% load static %}
+<aside class="hidden lg:flex w-64 shrink-0 bg-warm-cream border-r border-outline-variant min-h-screen sticky top-0 h-screen flex-col justify-between p-gutter-lg">
+  <div class="flex flex-col gap-gutter-lg overflow-y-auto">
+    <a href="{% url 'cropcare:dashboard' %}" class="flex items-center gap-gutter-sm px-gutter-xs">
+      <div class="w-10 h-10 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0">
+        <span aria-hidden="true" class="material-symbols-outlined text-headline-sm" style="font-variation-settings: 'FILL' 1;">eco</span>
+      </div>
+      <div class="no-i18n">
+        <span class="font-headline text-title-lg text-on-surface block leading-tight">CropCare AI</span>
+        <span class="text-label-sm text-on-surface-variant block">Smart Farming</span>
+      </div>
+    </a>
+    <nav aria-label="Main navigation" class="flex flex-col gap-gutter-xs">
+      <a class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded font-label text-label-md transition-colors duration-state-change {% if active == 'dashboard' %}bg-primary text-on-primary{% else %}text-on-surface-variant hover:bg-light-green hover:text-on-light-green{% endif %}" href="{% url 'cropcare:dashboard' %}">
+        <span aria-hidden="true" class="material-symbols-outlined text-title-lg">dashboard</span>
+        <span>Dashboard</span>
+      </a>
+      <a class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded font-label text-label-md transition-colors duration-state-change {% if active == 'assistant' %}bg-primary text-on-primary{% else %}text-on-surface-variant hover:bg-light-green hover:text-on-light-green{% endif %}" href="{% url 'cropcare:assistant' %}">
+        <span aria-hidden="true" class="material-symbols-outlined text-title-lg">forum</span>
+        <span>AI Assistant</span>
+      </a>
+      <a class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded font-label text-label-md transition-colors duration-state-change {% if active == 'scan' %}bg-primary text-on-primary{% else %}text-on-surface-variant hover:bg-light-green hover:text-on-light-green{% endif %}" href="{% url 'cropcare:scan' %}">
+        <span aria-hidden="true" class="material-symbols-outlined text-title-lg">photo_camera</span>
+        <span>Scan Leaf</span>
+      </a>
+      <a class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded font-label text-label-md transition-colors duration-state-change {% if active == 'disease' %}bg-primary text-on-primary{% else %}text-on-surface-variant hover:bg-light-green hover:text-on-light-green{% endif %}" href="{% url 'cropcare:disease' %}">
+        <span aria-hidden="true" class="material-symbols-outlined text-title-lg">health_and_safety</span>
+        <span>Disease Report</span>
+      </a>
+      <a class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded font-label text-label-md transition-colors duration-state-change {% if active == 'crops' %}bg-primary text-on-primary{% else %}text-on-surface-variant hover:bg-light-green hover:text-on-light-green{% endif %}" href="{% url 'cropcare:crops' %}">
+        <span aria-hidden="true" class="material-symbols-outlined text-title-lg">eco</span>
+        <span>My Crops</span>
+      </a>
+      <a class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded font-label text-label-md transition-colors duration-state-change {% if active == 'tips' %}bg-primary text-on-primary{% else %}text-on-surface-variant hover:bg-light-green hover:text-on-light-green{% endif %}" href="{% url 'cropcare:tips' %}">
+        <span aria-hidden="true" class="material-symbols-outlined text-title-lg">lightbulb</span>
+        <span>Farming Tips</span>
+      </a>
+      <a class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded font-label text-label-md transition-colors duration-state-change {% if active == 'history' %}bg-primary text-on-primary{% else %}text-on-surface-variant hover:bg-light-green hover:text-on-light-green{% endif %}" href="{% url 'cropcare:history' %}">
+        <span aria-hidden="true" class="material-symbols-outlined text-title-lg">history</span>
+        <span>History</span>
+      </a>
+      <a class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded font-label text-label-md transition-colors duration-state-change {% if active == 'settings' %}bg-primary text-on-primary{% else %}text-on-surface-variant hover:bg-light-green hover:text-on-light-green{% endif %}" href="{% url 'cropcare:settings' %}">
+        <span aria-hidden="true" class="material-symbols-outlined text-title-lg">settings</span>
+        <span>Settings</span>
+      </a>
+      <a class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded font-label text-label-md text-on-surface-variant hover:bg-light-green hover:text-on-light-green transition-colors duration-state-change" href="{% url 'cropcare:settings' %}#help-support">
+        <span aria-hidden="true" class="material-symbols-outlined text-title-lg">help</span>
+        <span>Help &amp; Support</span>
+      </a>
+    </nav>
+  </div>
+  <div class="pt-gutter-md border-t border-outline-variant flex flex-col gap-gutter-sm">
+    <a href="{% url 'cropcare:settings' %}" class="flex items-center gap-gutter-sm min-w-0 hover:bg-light-green p-1.5 rounded transition-colors">
+      <div class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline font-bold text-label-md shrink-0 no-i18n">{{ user_initials }}</div>
+      <div class="min-w-0 flex-1">
+        <span class="font-headline text-label-md text-on-surface block truncate no-i18n">{{ user_display_name }}</span>
+        <span class="text-label-sm text-on-surface-variant block truncate" id="sidebar-lang-label">Language: {{ current_language }}</span>
+      </div>
+    </a>
+    <form method="post" action="{% url 'cropcare:logout' %}" id="cc-global-logout-form">
+      {% csrf_token %}
+      <button type="submit" class="w-full flex items-center justify-center gap-gutter-xs px-gutter-md py-2 rounded border border-outline-variant bg-white text-on-surface hover:bg-error-container hover:text-error font-label text-label-sm transition-colors cursor-pointer">
+        <span aria-hidden="true" class="material-symbols-outlined text-title-md">logout</span>
+        <span>Sign out</span>
+      </button>
+    </form>
+  </div>
+</aside>

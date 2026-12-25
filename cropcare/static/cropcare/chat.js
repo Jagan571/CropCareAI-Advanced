@@ -1,0 +1,21 @@
+(() => {
+const $=id=>document.getElementById(id);
+const langs=['English','Telugu','Hindi','Tamil','Kannada'], codes=['en-IN','te-IN','hi-IN','ta-IN','kn-IN'];
+const words=[
+['Dashboard','AI Assistant','New Chat','Ask about your crop...','Attach photo','Voice input','Listen','Send','Working...','AI service unavailable. Check server configuration.','Voice input unavailable in this browser.','Photo selected'],
+['డాష్‌బోర్డ్','AI సహాయకుడు','కొత్త చాట్','మీ పంట గురించి అడగండి...','ఫోటో జోడించండి','వాయిస్ ఇన్‌పుట్','వినండి','పంపండి','పనిచేస్తోంది...','AI సేవ అందుబాటులో లేదు.','వాయిస్ ఇన్‌పుట్ అందుబాటులో లేదు.','ఫోటో ఎంచుకున్నారు'],
+['डैशबोर्ड','AI सहायक','नई चैट','अपनी फसल के बारे में पूछें...','फोटो जोड़ें','आवाज़ इनपुट','सुनें','भेजें','काम हो रहा है...','AI सेवा उपलब्ध नहीं है।','वॉइस इनपुट उपलब्ध नहीं है।','फोटो चुनी गई'],
+['முகப்புப் பலகை','AI உதவியாளர்','புதிய உரையாடல்','உங்கள் பயிரைப் பற்றி கேளுங்கள்...','படத்தை இணைக்கவும்','குரல் உள்ளீடு','கேளுங்கள்','அனுப்பு','செயல்படுகிறது...','AI சேவை கிடைக்கவில்லை.','குரல் உள்ளீடு கிடைக்கவில்லை.','படம் தேர்ந்தெடுக்கப்பட்டது'],
+['ಡ್ಯಾಶ್‌ಬೋರ್ಡ್','AI ಸಹಾಯಕ','ಹೊಸ ಚಾಟ್','ನಿಮ್ಮ ಬೆಳೆಯ ಬಗ್ಗೆ ಕೇಳಿ...','ಫೋಟೋ ಸೇರಿಸಿ','ಧ್ವನಿ ಇನ್‌ಪುಟ್','ಕೇಳಿ','ಕಳುಹಿಸಿ','ಕೆಲಸ ನಡೆಯುತ್ತಿದೆ...','AI ಸೇವೆ ಲಭ್ಯವಿಲ್ಲ.','ಧ್ವನಿ ಇನ್‌ಪುಟ್ ಲಭ್ಯವಿಲ್ಲ.','ಫೋಟೋ ಆಯ್ಕೆ ಮಾಡಲಾಗಿದೆ']];
+let i=langs.indexOf(JSON.parse(localStorage.getItem('cc_language')||'"English"'));if(i<0)i=0;
+$('language').value=langs[i];let last='';
+function update(){let w=words[i];['back','heading','reset','message','attach','voice','listen','send'].forEach((id,n)=>{if(id==='message')$(id).placeholder=w[n];else $(id).textContent=w[n]});document.documentElement.lang=codes[i].split('-')[0]}
+update();$('language').onchange=()=>{i=langs.indexOf($('language').value);localStorage.setItem('cc_language',JSON.stringify(langs[i]));update()};
+function add(msg,role){let d=document.createElement('div');d.className='msg '+role;d.textContent=msg;$('feed').append(d);return d}
+async function post(data){let r=await fetch($('chat').dataset.url,{method:'POST',body:data,headers:{'X-CSRFToken':document.querySelector('[name=csrfmiddlewaretoken]').value}});let j=await r.json();if(!r.ok)throw new Error(j.error||'Request failed');return j}
+$('attach').onclick=()=>$('photo').click();$('photo').onchange=()=>{$('filename').textContent=$('photo').files.length?words[i][11]+': '+$('photo').files[0].name:''};
+$('chat').onsubmit=async e=>{e.preventDefault();let msg=$('message').value.trim(),file=$('photo').files[0];if(!msg&&!file)return;let data=new FormData();data.append('message',msg);data.append('language',langs[i]);if(file)data.append('image',file);let d=add(msg||words[i][11],'user');if(file){let im=document.createElement('img');im.src=URL.createObjectURL(file);im.onload=()=>URL.revokeObjectURL(im.src);d.append(im)}$('send').disabled=true;$('reset').disabled=true;$('status').textContent=words[i][8];try{let j=await post(data);last=j.answer;add(last,'bot');$('message').value='';$('photo').value='';$('filename').textContent='';$('status').textContent=''}catch(err){$('status').textContent=words[i][9]+' '+err.message}finally{$('send').disabled=false;$('reset').disabled=false}};
+$('reset').onclick=async()=>{let d=new FormData();d.append('reset','1');try{await post(d);$('feed').replaceChildren();last='';$('message').value='';$('photo').value='';$('filename').textContent='';$('status').textContent=''}catch(e){$('status').textContent=e.message}};
+$('voice').onclick=()=>{let SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$('status').textContent=words[i][10];return}let r=new SR();r.lang=codes[i];r.onresult=e=>{$('message').value=e.results[0][0].transcript};r.onerror=()=>{$('status').textContent=words[i][10]};try{r.start()}catch(e){$('status').textContent=words[i][10]}};
+$('listen').onclick=()=>{if(!last)return;if(!window.speechSynthesis){$('status').textContent=words[i][10];return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(last);u.lang=codes[i];speechSynthesis.speak(u)};
+})();

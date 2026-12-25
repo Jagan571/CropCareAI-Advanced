@@ -1,0 +1,113 @@
+{% load static %}
+<!DOCTYPE html>
+<html data-layout="mobile" data-page="assistant" data-server-lang="{{ current_language }}" data-auth="1" lang="{{ current_lang_iso }}">
+<head>
+  <title>CropCare AI — AI Chat</title>
+  {% include 'cropcare/_head_assets.html' %}
+  <script defer src="{% static 'cropcare/assistant.js' %}"></script>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+<div class="min-h-screen flex flex-col">
+  <header class="bg-warm-cream border-b border-outline-variant px-gutter-md py-gutter-sm flex items-center justify-between gap-2 sticky top-0 z-30">
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="w-9 h-9 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0">
+        <span aria-hidden="true" class="material-symbols-outlined text-title-lg" style="font-variation-settings: 'FILL' 1;">psychiatry</span>
+      </div>
+      <div class="min-w-0">
+        <span class="font-headline text-title-md text-on-surface block leading-tight truncate no-i18n">CropCare AI</span>
+        <span class="text-label-sm text-on-surface-variant block truncate">Ask by photo, voice, or text</span>
+      </div>
+    </div>
+    <div class="flex items-center gap-1 shrink-0">
+      <select id="cc-chat-language" aria-label="App Language" class="h-8 px-2 py-0 rounded bg-white border border-outline-variant text-label-sm">
+        {% for l in languages %}
+        <option value="{{ l }}" {% if l == farmer_language %}selected{% endif %}>{{ l }}</option>
+        {% endfor %}
+      </select>
+      <button id="cc-new-chat-btn" class="px-2.5 py-1 rounded bg-light-green text-on-light-green font-label text-label-sm cursor-pointer" type="button">New Chat</button>
+    </div>
+  </header>
+
+  <main id="cc-chat-scroll" class="flex-1 overflow-y-auto p-gutter-md pb-44">
+    <div id="cc-chat-feed" class="flex flex-col gap-gutter-md" aria-live="polite">
+      {% for m in chat_messages %}
+        {% if m.role == 'user' %}
+        <div class="flex justify-end cc-msg-item">
+          <div class="max-w-[85%] bg-primary text-on-primary rounded-lg p-gutter-md shadow-sm flex flex-col gap-2">
+            {% if m.scan %}<img src="{{ m.scan.image_url }}" alt="{{ m.scan.display_name }}" class="w-full max-h-40 object-cover rounded border border-light-green"/>{% endif %}
+            <p class="text-body-sm whitespace-pre-wrap break-words no-i18n">{{ m.content }}</p>
+            <span class="text-label-sm text-light-green self-end no-i18n">{{ m.created_at }}</span>
+          </div>
+        </div>
+        {% else %}
+        <div class="flex justify-start cc-msg-item">
+          <article class="w-full bg-warm-cream rounded-lg border border-outline-variant p-gutter-md shadow-sm flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2 pb-1 border-b border-outline-variant">
+              <div class="flex flex-wrap items-center gap-1 no-i18n">
+                {% if m.scan %}
+                  <span class="px-2 py-0.5 rounded-full bg-light-green text-on-light-green font-label text-label-sm">{{ m.scan.crop }}</span>
+                  <span class="px-2 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm tabular-nums">{{ m.scan.confidence }}%</span>
+                {% else %}
+                  <span class="px-2 py-0.5 rounded-full bg-light-green text-on-light-green font-label text-label-sm">CropCare AI</span>
+                {% endif %}
+              </div>
+              <button type="button" data-cc-msg-listen data-cc-content="{{ m.content|escape }}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-light-green text-on-light-green border border-outline-variant font-label text-label-sm cursor-pointer">
+                <span aria-hidden="true" class="material-symbols-outlined text-title-md">volume_up</span>
+                <span class="cc-speak-label">Listen</span>
+              </button>
+            </div>
+            <div class="cc-msg-body text-body-sm text-on-surface space-y-1 break-words no-i18n" data-raw="{{ m.content|escape }}">{{ m.content }}</div>
+            {% if m.scan %}
+            <a href="{{ m.scan.detail_url }}" class="w-full min-h-9 px-3 py-1.5 rounded bg-white border border-outline-variant text-primary font-label text-label-sm flex items-center justify-center gap-1">
+              <span>View Full Disease Report</span>
+              <span aria-hidden="true" class="material-symbols-outlined text-title-md">arrow_forward</span>
+            </a>
+            {% endif %}
+          </article>
+        </div>
+        {% endif %}
+      {% empty %}
+      <div id="cc-empty-state" class="bg-warm-cream rounded-lg border border-outline-variant p-gutter-lg text-center flex flex-col items-center gap-3 my-4">
+        <span aria-hidden="true" class="material-symbols-outlined text-4xl text-primary">eco</span>
+        <p class="text-body-sm text-on-surface-variant">Start a conversation below by typing a question, using your microphone, or attaching a leaf photo.</p>
+        <div class="flex flex-wrap justify-center gap-2">
+          <button type="button" data-cc-chip class="px-3 py-1.5 rounded-full bg-white border border-outline-variant text-label-sm cursor-pointer">What disease could this be?</button>
+          <button type="button" data-cc-chip class="px-3 py-1.5 rounded-full bg-white border border-outline-variant text-label-sm cursor-pointer">What natural care methods are safe?</button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </main>
+
+  <!-- Fixed Composer sitting cleanly ABOVE bottom navigation -->
+  <div class="fixed bottom-16 inset-x-0 z-30 bg-warm-cream border-t border-outline-variant p-gutter-sm flex flex-col gap-1">
+    <p id="cc-chat-status" role="status" aria-live="polite" class="text-label-sm text-warning px-1"></p>
+    <div id="cc-photo-preview-wrap" hidden class="flex items-center gap-2 p-1.5 rounded bg-light-green border border-outline-variant self-start">
+      <img id="cc-photo-preview-img" src="" alt="Preview" class="w-10 h-10 rounded object-cover"/>
+      <span id="cc-photo-preview-name" class="text-label-sm max-w-[140px] truncate no-i18n"></span>
+      <button id="cc-photo-clear" type="button" aria-label="Remove photo" class="text-error cursor-pointer"><span class="material-symbols-outlined text-title-md">close</span></button>
+    </div>
+    <form id="cc-chat-form" enctype="multipart/form-data" data-reply-url="{% url 'cropcare:assistant_reply' %}" data-assistant-url="{% url 'cropcare:assistant' %}" data-auto-play="{% if auto_play_voice %}1{% else %}0{% endif %}" class="flex items-center gap-1.5">
+      {% csrf_token %}
+      <input type="hidden" id="cc-conversation-id" value="{{ active_conversation.pk|default:'' }}"/>
+      <input type="file" id="cc-photo-input" accept="image/jpeg,image/png,image/webp" hidden/>
+      <input type="file" id="cc-camera-input" accept="image/*" capture="environment" hidden/>
+      <button id="cc-attach-btn" aria-label="Upload Leaf Photo" class="w-9 h-9 shrink-0 rounded-full bg-light-green text-on-light-green flex items-center justify-center cursor-pointer" type="button">
+        <span aria-hidden="true" class="material-symbols-outlined text-title-lg">add_photo_alternate</span>
+      </button>
+      <button id="cc-camera-btn" aria-label="Scan Leaf" class="w-9 h-9 shrink-0 rounded-full bg-light-green text-on-light-green flex items-center justify-center cursor-pointer" type="button">
+        <span aria-hidden="true" class="material-symbols-outlined text-title-lg">photo_camera</span>
+      </button>
+      <button id="cc-mic-btn" aria-label="Voice Questions" aria-pressed="false" class="w-9 h-9 shrink-0 rounded-full bg-light-green text-on-light-green flex items-center justify-center cursor-pointer" type="button">
+        <span aria-hidden="true" class="material-symbols-outlined text-title-lg">mic</span>
+      </button>
+      <input id="cc-chat-input" class="flex-1 min-w-0 min-h-10 px-3 py-1 bg-white border border-outline-variant rounded text-body-sm text-on-surface" placeholder="Ask about your crop..." type="text" maxlength="2000"/>
+      <button id="cc-send-btn" aria-label="Send" class="w-10 h-10 shrink-0 rounded-full bg-primary text-on-primary flex items-center justify-center cursor-pointer disabled:opacity-50" type="submit">
+        <span aria-hidden="true" class="material-symbols-outlined text-title-lg">send</span>
+      </button>
+    </form>
+  </div>
+  {% include 'cropcare/_mobile_nav.html' with active='assistant' %}
+</div>
+</body>
+</html>

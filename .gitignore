@@ -1,0 +1,42 @@
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Django database
+db.sqlite3
+db.sqlite3-journal
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# IDE files
+.vscode/
+.idea/
+
+# Hugging Face and AI cache
+.cache/
+huggingface/
+
+# Large model files
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.h5
+
+# User uploaded files
+media/
+
+# Logs
+*.log
+
+# Windows files
+Thumbs.db
+Desktop.ini

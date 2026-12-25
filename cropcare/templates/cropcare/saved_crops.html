@@ -1,0 +1,18 @@
+{% for crop in saved_crops %}
+<article class="bg-warm-cream rounded-md border border-outline-variant overflow-hidden shadow-sm flex flex-col justify-between">
+  <img class="w-full h-40 object-cover" src="{{ crop.image_url }}" alt="{{ crop.crop_name }}">
+  <div class="p-gutter-md">
+    <h3 class="font-headline text-title-lg text-on-surface">{{ crop.crop_name }}</h3>
+    {% if crop.variety %}<p class="text-body-sm text-on-surface-variant no-i18n">{{ crop.variety }}</p>{% endif %}
+  </div>
+  <div class="px-gutter-md pb-gutter-md flex flex-wrap items-center gap-2">
+    <a class="rounded bg-light-green text-on-light-green px-3 py-1.5 font-label text-label-sm hover:bg-surface-container-high" href="{% url 'cropcare:assistant' %}">Ask AI</a>
+    <form method="post" action="{% url 'cropcare:delete_crop' crop.pk %}" onsubmit="return confirm('Remove this crop?');">
+      {% csrf_token %}
+      <button class="text-error px-2 py-1.5 font-label text-label-sm hover:bg-error-container rounded cursor-pointer" type="submit">Delete</button>
+    </form>
+  </div>
+</article>
+{% empty %}
+<p class="text-body-md text-on-surface-variant col-span-full">No crops added yet.</p>
+{% endfor %}

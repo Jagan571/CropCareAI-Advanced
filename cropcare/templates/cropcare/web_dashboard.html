@@ -1,0 +1,113 @@
+{% load static %}
+<!DOCTYPE html>
+<html data-layout="web" data-page="dashboard" data-server-lang="{{ current_language }}" data-auth="1" lang="{{ current_lang_iso }}">
+<head>
+  <title>Dashboard — CropCare AI</title>
+  {% include 'cropcare/_head_assets.html' %}
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+<div class="min-h-screen flex">
+  {% include 'cropcare/_web_sidebar.html' with active='dashboard' %}
+  <main class="flex-1 p-gutter-md md:p-gutter-xl">
+    <div class="max-w-5xl mx-auto flex flex-col gap-gutter-xl">
+      <!-- Hero Welcome Banner -->
+      <section class="bg-warm-cream rounded-lg border border-outline-variant p-gutter-lg md:p-gutter-xl shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-sm max-w-xl">
+          <span class="inline-flex items-center self-start gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-green text-on-light-green font-label text-label-sm">
+            <span aria-hidden="true" class="w-2 h-2 rounded-full bg-fresh-green"></span>
+            <span>AI Assistant Ready</span>
+          </span>
+          <h1 class="font-headline text-headline-lg text-on-surface">Hello, {{ user_display_name }}!</h1>
+          <p class="text-body-lg text-on-surface-variant text-pretty">Upload a leaf photo, speak your question, or type in your language to spot crop diseases early and protect your harvest.</p>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2 shrink-0 w-full md:w-auto">
+          <a href="{% url 'cropcare:assistant' %}" class="inline-flex items-center justify-center gap-gutter-sm min-h-14 px-gutter-lg py-gutter-md bg-primary text-on-primary rounded font-label shadow-sm hover:bg-secondary transition-colors">
+            <span aria-hidden="true" class="material-symbols-outlined text-headline-sm">forum</span>
+            <span class="text-label-lg">Ask CropCare AI</span>
+          </a>
+          <a href="{% url 'cropcare:scan' %}" class="inline-flex items-center justify-center gap-gutter-sm min-h-14 px-gutter-lg py-gutter-md bg-light-green text-on-light-green border border-outline-variant rounded font-label hover:bg-surface-container-high transition-colors">
+            <span aria-hidden="true" class="material-symbols-outlined text-headline-sm">photo_camera</span>
+            <span class="text-label-lg">Scan Leaf</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Real Account Summary Tiles -->
+      <section class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+        <a href="{% url 'cropcare:disease' %}" class="bg-warm-cream rounded-md border border-outline-variant p-gutter-md shadow-sm hover:border-primary transition-colors flex flex-col gap-1">
+          <span class="text-label-sm text-on-surface-variant">Latest Scan</span>
+          {% if latest_scan_info %}
+            <span class="font-headline text-title-md text-on-surface truncate no-i18n">{{ latest_scan_info.display_name }}</span>
+            <span class="text-body-sm text-primary tabular-nums">{{ latest_scan_info.confidence }}%</span>
+          {% else %}
+            <span class="font-headline text-title-md text-on-surface-variant">No scans yet</span>
+          {% endif %}
+        </a>
+        <a href="{% url 'cropcare:scan' %}" class="bg-warm-cream rounded-md border border-outline-variant p-gutter-md shadow-sm hover:border-primary transition-colors flex flex-col gap-1">
+          <span class="text-label-sm text-on-surface-variant">Saved Scans</span>
+          <span class="font-headline text-headline-md text-on-surface tabular-nums">{{ scan_count }}</span>
+        </a>
+        <a href="{% url 'cropcare:history' %}" class="bg-warm-cream rounded-md border border-outline-variant p-gutter-md shadow-sm hover:border-primary transition-colors flex flex-col gap-1">
+          <span class="text-label-sm text-on-surface-variant">Saved Chats</span>
+          <span class="font-headline text-headline-md text-on-surface tabular-nums">{{ chat_count }}</span>
+        </a>
+      </section>
+
+      <!-- My Crops Section (Only farmer-selected crops shown) -->
+      <section class="flex flex-col gap-gutter-md">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div>
+            <h2 class="font-headline text-headline-md text-on-surface">My Crops</h2>
+            <p class="text-body-sm text-on-surface-variant">Showing only the crops you selected. Add or remove crops anytime.</p>
+          </div>
+          <a href="{% url 'cropcare:crops' %}" class="inline-flex items-center justify-center gap-gutter-sm min-h-12 px-gutter-lg py-gutter-sm bg-light-green text-on-light-green border border-outline-variant rounded font-label hover:bg-surface-container-high transition-colors">
+            <span aria-hidden="true" class="material-symbols-outlined text-title-lg">add_circle</span>
+            <span class="text-label-lg">Add Crop</span>
+          </a>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch" id="selected-crops-grid">
+          {% include 'cropcare/saved_crops.html' %}
+        </div>
+      </section>
+
+      <!-- Farming Tips & General Advisory -->
+      <section class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+<article id="live-weather" data-url="{% url 'cropcare:weather' %}" class="bg-warm-cream rounded-md border border-outline-variant p-gutter-lg shadow-sm flex flex-col gap-2">
+  <h3 class="font-headline text-title-lg text-on-surface" data-w="title">Weather Update</h3>
+  <div class="no-i18n" id="weather-place"></div>
+  <button type="button" id="weather-gps" class="bg-light-green text-on-light-green rounded px-3 py-2" data-w="gps">Use my location</button>
+  <form id="weather-search" class="flex flex-wrap gap-2">
+    <input id="weather-query" class="border rounded px-2 py-1 min-w-0" maxlength="100" required placeholder="Village or city">
+    <button class="bg-primary text-on-primary rounded px-3 py-1" data-w="search">Search</button>
+  </form>
+  <div id="weather-results" class="flex flex-col gap-1"></div>
+  <div id="weather-data" aria-live="polite" class="text-body-sm"></div>
+</article>
+        <article class="bg-light-green rounded-md border border-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md h-full">
+          <header class="flex items-start justify-between gap-gutter-sm">
+            <div>
+              <h3 class="font-headline text-title-lg text-on-light-green">Today's Farming Tip</h3>
+              <p class="text-body-sm text-on-light-green">Watering &amp; Soil Care</p>
+            </div>
+            <span aria-hidden="true" class="material-symbols-outlined text-headline-md text-primary">water_drop</span>
+          </header>
+          <p class="text-body-md text-on-light-green text-pretty">Water plants at the root base early in the morning so leaves dry quickly and fungal spots cannot spread.</p>
+        </article>
+        <article class="bg-warning-container rounded-md border border-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md h-full">
+          <header class="flex items-start justify-between gap-gutter-sm">
+            <div>
+              <h3 class="font-headline text-title-lg text-on-warning-container">Crop Health Alert</h3>
+              <p class="text-body-sm text-on-warning-container">General Advisory</p>
+            </div>
+            <span aria-hidden="true" class="material-symbols-outlined text-headline-md text-warning">warning</span>
+          </header>
+          <p class="text-body-md text-on-warning-container text-pretty">Check lower leaves weekly for dark spots, yellowing, or pests, especially during warm humid nights.</p>
+        </article>
+      </section>
+    </div>
+  </main>
+</div>
+{% load static %}
+<script src="{% static 'cropcare/weather.js' %}" defer></script>
+</body>
+</html>

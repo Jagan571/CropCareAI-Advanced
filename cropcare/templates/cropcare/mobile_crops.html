@@ -1,0 +1,48 @@
+{% load static %}
+<!DOCTYPE html>
+<html data-layout="mobile" data-page="crops" data-server-lang="{{ current_language }}" data-auth="1" lang="{{ current_lang_iso }}">
+<head>
+  <title>CropCare AI — My Crops</title>
+  {% include 'cropcare/_head_assets.html' %}
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+<div class="min-h-screen flex flex-col pb-24">
+  <header class="bg-warm-cream border-b border-outline-variant px-gutter-md py-gutter-sm flex items-center justify-between sticky top-0 z-30">
+    <div class="flex items-center gap-gutter-sm">
+      <a href="{% url 'cropcare:dashboard' %}" class="w-9 h-9 rounded-md bg-primary text-on-primary flex items-center justify-center">
+        <span aria-hidden="true" class="material-symbols-outlined text-title-lg" style="font-variation-settings: 'FILL' 1;">eco</span>
+      </a>
+      <span class="font-headline text-title-md text-on-surface">My Crops</span>
+    </div>
+    <span class="px-2.5 py-1 rounded-full bg-light-green text-on-light-green font-label text-label-sm">Selected ({{ saved_crops|length }})</span>
+  </header>
+
+  <main class="flex-1 p-gutter-md flex flex-col gap-gutter-lg">
+    <section class="flex flex-col gap-gutter-sm">
+      <h1 class="font-headline text-title-lg text-on-surface">Selected Crops ({{ saved_crops|length }})</h1>
+      <div class="grid grid-cols-2 gap-gutter-sm">
+        {% include 'cropcare/saved_crops.html' %}
+      </div>
+    </section>
+
+    <section class="bg-warm-cream rounded-lg border border-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+      <h2 class="font-headline text-title-md text-on-surface">Add More Crops</h2>
+      <p class="text-body-sm text-on-surface-variant">Tap a crop to add it to your farm.</p>
+      <div class="grid grid-cols-2 gap-gutter-sm">
+        {% for item in available_crops %}
+        <form method="post" action="{% url 'cropcare:add_crop' %}">
+          {% csrf_token %}
+          <input type="hidden" name="crop_name" value="{{ item.name }}">
+          <button class="w-full p-gutter-sm rounded bg-white border {% if item.selected %}border-primary opacity-60{% else %}border-outline-variant hover:bg-light-green{% endif %} flex items-center gap-2 cursor-pointer" type="submit" {% if item.selected %}disabled{% endif %}>
+            <img alt="{{ item.name }}" class="w-10 h-10 rounded object-cover shrink-0" src="{{ item.image_url }}"/>
+            <span class="font-label text-label-sm text-on-surface truncate">{% if item.selected %}{{ item.name }} · Added{% else %}+ {{ item.name }}{% endif %}</span>
+          </button>
+        </form>
+        {% endfor %}
+      </div>
+    </section>
+  </main>
+  {% include 'cropcare/_mobile_nav.html' with active='dashboard' %}
+</div>
+</body>
+</html>

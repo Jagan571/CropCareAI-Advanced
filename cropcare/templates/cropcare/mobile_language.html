@@ -1,0 +1,81 @@
+{% load static %}
+<!DOCTYPE html>
+<html data-layout="mobile" data-page="language" data-server-lang="{{ current_language }}" data-auth="{% if request.user.is_authenticated %}1{% else %}0{% endif %}" lang="{{ current_lang_iso }}">
+<head>
+  <title>CropCare AI — Language Selection</title>
+  {% include 'cropcare/_head_assets.html' %}
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+<div class="min-h-screen flex flex-col justify-between bg-background">
+  <header class="bg-primary text-on-primary p-gutter-lg rounded-b-xl flex flex-col gap-gutter-md">
+    <div class="flex items-center gap-gutter-sm">
+      <div class="w-10 h-10 rounded-md bg-warm-cream text-primary flex items-center justify-center">
+        <span aria-hidden="true" class="material-symbols-outlined text-headline-sm" style="font-variation-settings: 'FILL' 1;">eco</span>
+      </div>
+      <div>
+        <span class="font-headline text-title-lg text-on-primary block leading-tight no-i18n">CropCare AI</span>
+        <span class="text-label-sm text-light-green block">Smart Farming, Healthy Crops</span>
+      </div>
+    </div>
+    <img alt="Farmer in green fields" class="w-full h-36 object-cover rounded-md border border-light-green" src="{% static 'cropcare/images/bb5773265ec271e1.webp' %}"/>
+    <div>
+      <h1 class="font-headline text-display-lg-mobile text-on-primary">Welcome to CropCare AI!</h1>
+      <p class="text-body-sm text-light-green mt-1">Your Multilingual Agricultural Assistant. Choose your language below.</p>
+    </div>
+  </header>
+  <main aria-label="Choose language" class="flex-1 p-gutter-lg flex flex-col gap-gutter-sm" role="radiogroup">
+    <button aria-checked="true" class="m-lang-card w-full text-left bg-light-green rounded-md border-2 border-primary p-gutter-md flex items-center justify-between cursor-pointer" data-lang="English" onclick="pickMobileLang(this)" role="radio" type="button">
+      <div><span class="font-headline text-title-md text-on-light-green block">English</span><span class="text-label-sm text-on-light-green block">English</span></div>
+      <span aria-hidden="true" class="m-check material-symbols-outlined text-headline-sm text-primary" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+    </button>
+    <button aria-checked="false" class="m-lang-card w-full text-left bg-warm-cream rounded-md border border-outline-variant p-gutter-md flex items-center justify-between cursor-pointer" data-lang="Telugu" onclick="pickMobileLang(this)" role="radio" type="button">
+      <div><span class="font-headline text-title-md text-on-surface block">తెలుగు</span><span class="text-label-sm text-on-surface-variant block">Telugu</span></div>
+      <span aria-hidden="true" class="m-check material-symbols-outlined text-headline-sm text-outline">radio_button_unchecked</span>
+    </button>
+    <button aria-checked="false" class="m-lang-card w-full text-left bg-warm-cream rounded-md border border-outline-variant p-gutter-md flex items-center justify-between cursor-pointer" data-lang="Hindi" onclick="pickMobileLang(this)" role="radio" type="button">
+      <div><span class="font-headline text-title-md text-on-surface block">हिन्दी</span><span class="text-label-sm text-on-surface-variant block">Hindi</span></div>
+      <span aria-hidden="true" class="m-check material-symbols-outlined text-headline-sm text-outline">radio_button_unchecked</span>
+    </button>
+    <button aria-checked="false" class="m-lang-card w-full text-left bg-warm-cream rounded-md border border-outline-variant p-gutter-md flex items-center justify-between cursor-pointer" data-lang="Tamil" onclick="pickMobileLang(this)" role="radio" type="button">
+      <div><span class="font-headline text-title-md text-on-surface block">தமிழ்</span><span class="text-label-sm text-on-surface-variant block">Tamil</span></div>
+      <span aria-hidden="true" class="m-check material-symbols-outlined text-headline-sm text-outline">radio_button_unchecked</span>
+    </button>
+    <button aria-checked="false" class="m-lang-card w-full text-left bg-warm-cream rounded-md border border-outline-variant p-gutter-md flex items-center justify-between cursor-pointer" data-lang="Kannada" onclick="pickMobileLang(this)" role="radio" type="button">
+      <div><span class="font-headline text-title-md text-on-surface block">ಕನ್ನಡ</span><span class="text-label-sm text-on-surface-variant block">Kannada</span></div>
+      <span aria-hidden="true" class="m-check material-symbols-outlined text-headline-sm text-outline">radio_button_unchecked</span>
+    </button>
+  </main>
+  <footer class="p-gutter-lg pt-0">
+    <button class="w-full min-h-14 px-gutter-lg py-gutter-md bg-primary text-on-primary rounded font-label text-label-lg shadow-sm flex items-center justify-center gap-2 hover:bg-secondary cursor-pointer" type="button">
+      <span>Continue</span>
+      <span aria-hidden="true" class="material-symbols-outlined text-title-lg">arrow_forward</span>
+    </button>
+  </footer>
+</div>
+<script>
+  function pickMobileLang(btn) {
+    document.querySelectorAll('.m-lang-card').forEach(function (card) {
+      card.setAttribute('aria-checked', 'false');
+      card.className = 'm-lang-card w-full text-left bg-warm-cream rounded-md border border-outline-variant p-gutter-md flex items-center justify-between cursor-pointer';
+      var icon = card.querySelector('.m-check');
+      if (icon) {
+        icon.textContent = 'radio_button_unchecked';
+        icon.style.fontVariationSettings = '';
+        icon.classList.remove('text-primary');
+        icon.classList.add('text-outline');
+      }
+    });
+    btn.setAttribute('aria-checked', 'true');
+    btn.className = 'm-lang-card w-full text-left bg-light-green rounded-md border-2 border-primary p-gutter-md flex items-center justify-between cursor-pointer';
+    var active = btn.querySelector('.m-check');
+    if (active) {
+      active.textContent = 'check_circle';
+      active.style.fontVariationSettings = "'FILL' 1";
+      active.classList.remove('text-outline');
+      active.classList.add('text-primary');
+    }
+  }
+</script>
+{% csrf_token %}
+</body>
+</html>

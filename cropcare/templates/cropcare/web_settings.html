@@ -1,0 +1,150 @@
+{% load static %}
+<!DOCTYPE html>
+<html data-layout="web" data-page="settings" data-server-lang="{{ current_language }}" data-auth="1" lang="{{ current_lang_iso }}">
+<head>
+  <title>Settings &amp; Help — CropCare AI</title>
+  {% include 'cropcare/_head_assets.html' %}
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+<div class="min-h-screen flex">
+  {% include 'cropcare/_web_sidebar.html' with active='settings' %}
+  <main class="flex-1 p-gutter-md md:p-gutter-xl pb-24 lg:pb-gutter-xl">
+    <div class="max-w-4xl mx-auto flex flex-col gap-gutter-xl">
+      <header class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div>
+          <h1 class="font-headline text-headline-lg text-on-surface">Settings &amp; Help</h1>
+          <p class="text-body-md text-on-surface-variant">Update your language, profile, crop list, notifications, or send feedback.</p>
+        </div>
+        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-label-sm font-label {% if ollama_online %}bg-light-green text-on-light-green border border-outline-variant{% else %}bg-warning-container text-on-warning-container{% endif %}">
+          <span class="w-2 h-2 rounded-full {% if ollama_online %}bg-fresh-green{% else %}bg-warning{% endif %}"></span>
+          <span>Local AI Status</span>:
+          <span class="no-i18n">{% if ollama_online %}Online ({{ active_chat_model }}){% else %}Offline{% endif %}</span>
+        </span>
+      </header>
+
+      {% if messages %}
+      <div class="flex flex-col gap-2" role="status" aria-live="polite">
+        {% for msg in messages %}
+        <div class="p-gutter-md rounded-md border text-body-md {% if msg.tags == 'error' %}bg-error-container text-on-error-container border-error/30{% else %}bg-light-green text-on-light-green border-primary/30{% endif %}">
+          {{ msg }}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- Language Setting -->
+      <section class="bg-warm-cream rounded-lg border border-outline-variant p-gutter-lg md:p-gutter-xl shadow-sm flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-md">
+          <div>
+            <h2 class="font-headline text-headline-sm text-on-surface">App Language</h2>
+            <p class="text-body-sm text-on-surface-variant">Changing language updates all screens, menus, and AI voice answers.</p>
+          </div>
+          <span aria-hidden="true" class="material-symbols-outlined text-headline-md text-primary shrink-0">translate</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-gutter-sm">
+          <button class="lang-opt min-h-12 px-gutter-md py-gutter-sm rounded bg-white border border-outline-variant text-on-surface font-label text-label-md hover:bg-light-green cursor-pointer" data-lang="English" type="button">English</button>
+          <button class="lang-opt min-h-12 px-gutter-md py-gutter-sm rounded bg-white border border-outline-variant text-on-surface font-label text-label-md hover:bg-light-green cursor-pointer" data-lang="Telugu" type="button">తెలుగు</button>
+          <button class="lang-opt min-h-12 px-gutter-md py-gutter-sm rounded bg-white border border-outline-variant text-on-surface font-label text-label-md hover:bg-light-green cursor-pointer" data-lang="Hindi" type="button">हिन्दी</button>
+          <button class="lang-opt min-h-12 px-gutter-md py-gutter-sm rounded bg-white border border-outline-variant text-on-surface font-label text-label-md hover:bg-light-green cursor-pointer" data-lang="Tamil" type="button">தமிழ்</button>
+          <button class="lang-opt min-h-12 px-gutter-md py-gutter-sm rounded bg-white border border-outline-variant text-on-surface font-label text-label-md hover:bg-light-green cursor-pointer" data-lang="Kannada" type="button">ಕನ್ನಡ</button>
+        </div>
+        {% if not active_translate_model %}
+        <p class="text-body-sm text-on-surface-variant bg-background rounded p-3 border border-outline-variant">
+          For best <strong>offline</strong> Telugu, Hindi, Tamil &amp; Kannada AI translations, install Google's local model:
+          <code class="font-mono text-mono-sm bg-white px-1.5 py-0.5 rounded border border-outline-variant">ollama pull translategemma:4b</code>
+        </p>
+        {% endif %}
+      </section>
+
+      <!-- Farmer Profile & Preferences -->
+      <section class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-start">
+        <article class="bg-warm-cream rounded-lg border border-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-title-lg text-on-surface">User Profile</h2>
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-16 h-16 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline font-bold text-headline-sm shrink-0 no-i18n">{{ user_initials }}</div>
+            <div class="min-w-0">
+              <p class="font-headline text-title-md text-on-surface truncate no-i18n">{{ user_display_name }}</p>
+              <p class="text-body-sm text-on-surface-variant truncate no-i18n">@{{ request.user.username }}{% if request.user.email %} · {{ request.user.email }}{% endif %}</p>
+              {% if farmer_profile.location or farmer_profile.farm_size %}
+              <p class="text-body-sm text-on-surface-variant truncate no-i18n">
+                {{ farmer_profile.location }}{% if farmer_profile.location and farmer_profile.farm_size %} · {% endif %}{{ farmer_profile.farm_size }}
+              </p>
+              {% endif %}
+            </div>
+          </div>
+
+          <form method="post" action="{% url 'cropcare:update_profile' %}" class="flex flex-col gap-gutter-sm">
+            {% csrf_token %}
+            <input type="hidden" name="language" id="profile-language-input" value="{{ current_language }}"/>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-md text-on-surface">Display Name</span>
+              <input name="full_name" class="min-h-11 px-3 py-2 bg-white border border-outline-variant rounded text-body-md text-on-surface" type="text" maxlength="150" value="{{ farmer_profile.full_name|default:request.user.get_full_name }}" placeholder="{{ request.user.username }}"/>
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-md text-on-surface">Email Address</span>
+              <input name="email" class="min-h-11 px-3 py-2 bg-white border border-outline-variant rounded text-body-md text-on-surface" type="email" maxlength="254" value="{{ request.user.email }}" placeholder="farmer@example.com"/>
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-md text-on-surface">Location / District</span>
+              <input name="location" class="min-h-11 px-3 py-2 bg-white border border-outline-variant rounded text-body-md text-on-surface" type="text" maxlength="200" value="{{ farmer_profile.location }}" placeholder="District, State"/>
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-md text-on-surface">Farm Size (e.g. 4 Acres)</span>
+                <input name="farm_size" class="min-h-11 px-3 py-2 bg-white border border-outline-variant rounded text-body-md text-on-surface" type="text" maxlength="60" value="{{ farmer_profile.farm_size }}" placeholder="4 Acres"/>
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-md text-on-surface">Phone (optional)</span>
+                <input name="phone" class="min-h-11 px-3 py-2 bg-white border border-outline-variant rounded text-body-md text-on-surface" type="tel" maxlength="30" value="{{ farmer_profile.phone }}" placeholder="+91..."/>
+              </label>
+            </div>
+            <button type="submit" class="mt-2 min-h-12 px-gutter-lg py-2 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-secondary cursor-pointer">
+              Save Profile
+            </button>
+          </form>
+        </article>
+
+        <article class="bg-warm-cream rounded-lg border border-outline-variant p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+          <form method="post" action="{% url 'cropcare:update_preferences' %}" class="flex flex-col gap-gutter-md">
+            {% csrf_token %}
+            <h2 class="font-headline text-title-lg text-on-surface">Notifications &amp; Crops</h2>
+            <label class="flex items-center justify-between gap-gutter-sm cursor-pointer">
+              <span class="text-body-md text-on-surface">Weather &amp; pest alerts</span>
+              <input name="weather_alerts" {% if weather_alerts %}checked{% endif %} class="w-5 h-5 rounded text-primary focus:ring-primary" type="checkbox"/>
+            </label>
+            <label class="flex items-center justify-between gap-gutter-sm cursor-pointer">
+              <span class="text-body-md text-on-surface">Voice answer auto-play</span>
+              <input name="auto_play_voice" {% if auto_play_voice %}checked{% endif %} class="w-5 h-5 rounded text-primary focus:ring-primary" type="checkbox"/>
+            </label>
+            <button type="submit" class="min-h-11 px-gutter-lg py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-secondary cursor-pointer">
+              Save Preferences
+            </button>
+          </form>
+          <hr class="border-outline-variant"/>
+          <a href="{% url 'cropcare:crops' %}" class="w-full min-h-12 px-gutter-lg py-gutter-sm rounded bg-light-green text-on-light-green border border-outline-variant font-label text-label-lg hover:bg-surface-container-high flex items-center justify-center">
+            Manage My Crops ({{ user_crops_count }} selected)
+          </a>
+        </article>
+      </section>
+
+      <!-- Help & Support + Feedback -->
+      <section id="help-support" class="bg-warm-cream rounded-lg border border-outline-variant p-gutter-lg md:p-gutter-xl shadow-sm flex flex-col gap-gutter-md">
+        <h2 class="font-headline text-headline-sm text-on-surface">Help, Support &amp; Feedback</h2>
+        <p class="text-body-md text-on-surface-variant">Need help taking a clear leaf photo or want to suggest a new crop? Send us a quick message.</p>
+        <form method="post" action="{% url 'cropcare:submit_feedback' %}" class="flex flex-col gap-gutter-md">
+          {% csrf_token %}
+          <textarea name="feedback" class="w-full p-gutter-md bg-white border border-outline-variant rounded text-body-md text-on-surface placeholder:text-on-surface-variant" placeholder="Write your question or feedback..." rows="3" maxlength="2000" required></textarea>
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <span class="text-body-sm text-on-surface-variant no-i18n">Kisan Call Centre (India): 1800-180-1551</span>
+            <button class="min-h-12 px-gutter-xl py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg shadow-sm hover:bg-secondary cursor-pointer" type="submit">
+              Send Feedback
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+</div>
+<div class="lg:hidden">{% include 'cropcare/_mobile_nav.html' with active='settings' %}</div>
+</body>
+</html>

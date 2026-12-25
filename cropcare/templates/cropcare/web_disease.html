@@ -1,0 +1,126 @@
+{% load static %}
+<!DOCTYPE html>
+<html data-layout="web" data-page="disease" data-server-lang="{{ current_language }}" data-auth="1" lang="{{ current_lang_iso }}">
+<head>
+  <title>Disease Report — CropCare AI</title>
+  {% include 'cropcare/_head_assets.html' %}
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+<div class="min-h-screen flex">
+  {% include 'cropcare/_web_sidebar.html' with active='disease' %}
+  <main class="flex-1 p-gutter-md md:p-gutter-xl">
+    <div class="max-w-5xl mx-auto flex flex-col gap-gutter-xl">
+      <header class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <a href="{% url 'cropcare:assistant' %}" class="inline-flex items-center gap-2 min-h-11 px-gutter-lg py-2 rounded bg-warm-cream border border-outline-variant text-on-surface font-label text-label-md hover:bg-light-green">
+          <span aria-hidden="true" class="material-symbols-outlined text-title-lg">arrow_back</span>
+          <span>Back to AI Chat</span>
+        </a>
+        <div class="flex flex-wrap items-center gap-2">
+          <a href="{% url 'cropcare:scan' %}" class="inline-flex items-center gap-2 min-h-11 px-gutter-lg py-2 rounded bg-light-green text-on-light-green border border-outline-variant font-label text-label-md hover:bg-surface-container-high">
+            <span aria-hidden="true" class="material-symbols-outlined text-title-lg">photo_camera</span>
+            <span>Upload Leaf Photo</span>
+          </a>
+          {% if scan %}
+          <button type="button" data-cc-speak-target="#disease-report-content" class="inline-flex items-center gap-2 min-h-11 px-gutter-lg py-2 rounded bg-primary text-on-primary font-label text-label-md shadow-sm hover:bg-secondary cursor-pointer">
+            <span aria-hidden="true" class="material-symbols-outlined text-title-lg">volume_up</span>
+            <span class="cc-speak-label">Listen to Explanation</span>
+          </button>
+          {% endif %}
+        </div>
+      </header>
+      <p id="disease-voice-status" role="status" class="text-body-sm text-warning font-label"></p>
+
+      {% if scan and disease_info %}
+      <div id="disease-report-content" class="flex flex-col gap-gutter-xl">
+        <section class="bg-warm-cream rounded-lg border border-outline-variant p-gutter-lg md:p-gutter-xl shadow-sm grid grid-cols-1 md:grid-cols-12 gap-gutter-lg items-center">
+          <div class="md:col-span-5">
+            <img alt="{{ disease_info.display_name }}" class="w-full h-64 object-cover rounded-md border border-outline-variant" src="{{ scan_image_url }}"/>
+          </div>
+          <div class="md:col-span-7 flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-3 py-1 rounded-full bg-light-green text-on-light-green font-label text-label-sm">Detected Crop: {{ disease_info.crop }}</span>
+              <span class="px-3 py-1 rounded-full font-label text-label-sm tabular-nums {% if is_uncertain %}bg-warning-container text-on-warning-container{% else %}bg-light-green text-on-light-green border border-outline-variant{% endif %}">Confidence: {{ scan.confidence|floatformat:1 }}%</span>
+            </div>
+            <h1 class="font-headline text-headline-lg text-on-surface no-i18n">{{ disease_info.disease }}</h1>
+            <p class="text-body-md text-on-surface-variant text-pretty">{{ disease_info.summary }}</p>
+            <div class="p-gutter-md rounded {% if is_uncertain %}bg-warning-container text-on-warning-container{% else %}bg-light-green text-on-light-green{% endif %} border border-outline-variant flex items-start gap-2">
+              <span aria-hidden="true" class="material-symbols-outlined text-title-lg shrink-0">{% if is_uncertain %}warning{% else %}info{% endif %}</span>
+              <p class="text-body-sm">
+                <strong>Important uncertainty note:</strong>
+                {% if is_uncertain %}
+                  Low confidence — please upload a clearer daylight close-up and consult an agricultural expert.
+                {% else %}
+                  AI model score (not a confirmed diagnosis). Always verify with a local agricultural extension officer before applying treatments.
+                {% endif %}
+              </p>
+            </div>
+            {% if top_k %}
+            <div class="flex flex-wrap items-center gap-2 text-label-sm text-on-surface-variant">
+              <span>Top predictions:</span>
+              {% for item in top_k %}
+              <span class="px-2 py-0.5 rounded bg-background border border-outline-variant tabular-nums no-i18n">{{ item.display_name }} ({{ item.confidence }}%)</span>
+              {% endfor %}
+            </div>
+            {% endif %}
+            <a href="{% url 'cropcare:assistant' %}" class="self-start inline-flex items-center gap-2 px-gutter-lg py-2.5 rounded bg-primary text-on-primary font-label text-label-md hover:bg-secondary">
+              <span aria-hidden="true" class="material-symbols-outlined text-title-lg">forum</span>
+              <span>Ask AI About This Scan</span>
+            </a>
+          </div>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
+          <article class="bg-warm-cream rounded-md border border-outline-variant p-gutter-lg shadow-sm flex flex-col gap-2">
+            <h2 class="font-headline text-title-lg text-on-surface flex items-center gap-2">
+              <span class="w-9 h-9 rounded bg-light-green text-primary flex items-center justify-center"><span aria-hidden="true" class="material-symbols-outlined">visibility</span></span>
+              <span>Symptoms</span>
+            </h2>
+            <ul class="list-disc pl-6 space-y-1 text-body-md text-on-surface-variant">
+              {% for s in disease_info.symptoms %}<li>{{ s }}</li>{% endfor %}
+            </ul>
+          </article>
+          <article class="bg-warm-cream rounded-md border border-outline-variant p-gutter-lg shadow-sm flex flex-col gap-2">
+            <h2 class="font-headline text-title-lg text-on-surface flex items-center gap-2">
+              <span class="w-9 h-9 rounded bg-warning-container text-warning flex items-center justify-center"><span aria-hidden="true" class="material-symbols-outlined">wb_cloudy</span></span>
+              <span>Causes</span>
+            </h2>
+            <ul class="list-disc pl-6 space-y-1 text-body-md text-on-surface-variant">
+              {% for c in disease_info.causes %}<li>{{ c }}</li>{% endfor %}
+            </ul>
+          </article>
+          <article class="bg-light-green rounded-md border border-outline-variant p-gutter-lg shadow-sm flex flex-col gap-2">
+            <h2 class="font-headline text-title-lg text-on-light-green flex items-center gap-2">
+              <span class="w-9 h-9 rounded bg-warm-cream text-primary flex items-center justify-center"><span aria-hidden="true" class="material-symbols-outlined">healing</span></span>
+              <span>Management Recommendations</span>
+            </h2>
+            <ul class="list-disc pl-6 space-y-1 text-body-md text-on-light-green">
+              {% for m in disease_info.management %}<li>{{ m }}</li>{% endfor %}
+            </ul>
+          </article>
+          <article class="bg-warm-cream rounded-md border border-outline-variant p-gutter-lg shadow-sm flex flex-col gap-2">
+            <h2 class="font-headline text-title-lg text-on-surface flex items-center gap-2">
+              <span class="w-9 h-9 rounded bg-light-green text-primary flex items-center justify-center"><span aria-hidden="true" class="material-symbols-outlined">shield</span></span>
+              <span>Prevention Methods</span>
+            </h2>
+            <ul class="list-disc pl-6 space-y-1 text-body-md text-on-surface-variant">
+              {% for p in disease_info.prevention %}<li>{{ p }}</li>{% endfor %}
+            </ul>
+          </article>
+        </section>
+      </div>
+      {% else %}
+      <section class="bg-warm-cream rounded-lg border border-outline-variant p-gutter-xl text-center shadow-sm flex flex-col items-center gap-gutter-md">
+        <span aria-hidden="true" class="material-symbols-outlined text-5xl text-primary">photo_camera</span>
+        <h1 class="font-headline text-headline-sm text-on-surface">No leaf scan uploaded yet</h1>
+        <p class="text-body-md text-on-surface-variant max-w-md">Upload a clear leaf photo (JPEG, PNG or WebP, up to 5 MB).</p>
+        <a href="{% url 'cropcare:scan' %}" class="inline-flex items-center gap-2 px-gutter-xl py-3 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-secondary">
+          <span aria-hidden="true" class="material-symbols-outlined">upload</span>
+          <span>Upload Leaf Photo</span>
+        </a>
+      </section>
+      {% endif %}
+    </div>
+  </main>
+</div>
+</body>
+</html>

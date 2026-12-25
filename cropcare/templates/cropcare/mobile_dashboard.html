@@ -1,0 +1,95 @@
+{% load static %}
+<!DOCTYPE html>
+<html data-layout="mobile" data-page="dashboard" data-server-lang="{{ current_language }}" data-auth="1" lang="{{ current_lang_iso }}">
+<head>
+  <title>CropCare AI — Dashboard</title>
+  {% include 'cropcare/_head_assets.html' %}
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+<div class="min-h-screen flex flex-col pb-20">
+  <header class="bg-warm-cream border-b border-outline-variant px-gutter-md py-gutter-sm flex items-center justify-between sticky top-0 z-30">
+    <div class="flex items-center gap-gutter-sm">
+      <div class="w-9 h-9 rounded-md bg-primary text-on-primary flex items-center justify-center">
+        <span aria-hidden="true" class="material-symbols-outlined text-title-lg" style="font-variation-settings: 'FILL' 1;">eco</span>
+      </div>
+      <span class="font-headline text-title-md text-on-surface no-i18n">CropCare AI</span>
+    </div>
+    <div class="flex items-center gap-1">
+      <a href="{% url 'cropcare:settings' %}" class="px-2.5 py-1 rounded-full bg-light-green text-on-light-green font-label text-label-sm no-i18n">{{ current_lang_short }}</a>
+      <button aria-label="Open menu" class="w-10 h-10 rounded-full flex items-center justify-center hover:bg-light-green text-on-surface cursor-pointer" type="button">
+        <span aria-hidden="true" class="material-symbols-outlined text-headline-sm">menu</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="flex-1 p-gutter-md flex flex-col gap-gutter-lg">
+    <section class="bg-warm-cream rounded-lg border border-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+      <div>
+        <h1 class="font-headline text-display-lg-mobile text-on-surface">Hello, {{ user_display_name }}!</h1>
+        <p class="text-body-sm text-on-surface-variant mt-1">Upload a leaf photo or ask by voice to check crop health in seconds.</p>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <a href="{% url 'cropcare:assistant' %}" class="min-h-12 px-3 py-2 bg-primary text-on-primary rounded font-label text-label-md shadow-sm flex items-center justify-center gap-1">
+          <span aria-hidden="true" class="material-symbols-outlined text-title-lg">forum</span>
+          <span>Ask AI</span>
+        </a>
+        <a href="{% url 'cropcare:scan' %}" class="min-h-12 px-3 py-2 bg-light-green text-on-light-green border border-outline-variant rounded font-label text-label-md flex items-center justify-center gap-1">
+          <span aria-hidden="true" class="material-symbols-outlined text-title-lg">photo_camera</span>
+          <span>Scan Leaf</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-3 gap-gutter-sm">
+      <a class="bg-light-green rounded-md border border-outline-variant p-gutter-sm flex flex-col items-center text-center gap-1" href="{% url 'cropcare:assistant' %}">
+        <span aria-hidden="true" class="material-symbols-outlined text-headline-sm text-primary">forum</span>
+        <span class="font-label text-label-sm text-on-light-green">AI Assistant</span>
+      </a>
+      <a class="bg-warm-cream rounded-md border border-outline-variant p-gutter-sm flex flex-col items-center text-center gap-1" href="{% url 'cropcare:disease' %}">
+        <span aria-hidden="true" class="material-symbols-outlined text-headline-sm text-primary">health_and_safety</span>
+        <span class="font-label text-label-sm text-on-surface">Crop Health</span>
+      </a>
+      <a class="bg-warm-cream rounded-md border border-outline-variant p-gutter-sm flex flex-col items-center text-center gap-1" href="{% url 'cropcare:tips' %}">
+        <span aria-hidden="true" class="material-symbols-outlined text-headline-sm text-primary">lightbulb</span>
+        <span class="font-label text-label-sm text-on-surface">Farming Tips</span>
+      </a>
+    </section>
+
+    <section class="flex flex-col gap-gutter-sm">
+      <div class="flex items-center justify-between">
+        <h2 class="font-headline text-title-lg text-on-surface">My Crops</h2>
+        <a href="{% url 'cropcare:crops' %}" class="inline-flex items-center gap-1 px-gutter-md py-1 rounded bg-light-green text-on-light-green border border-outline-variant font-label text-label-sm">
+          <span aria-hidden="true" class="material-symbols-outlined text-title-md">add</span>
+          <span>Add Crop</span>
+        </a>
+      </div>
+      <div class="flex flex-col gap-gutter-sm">
+        {% include 'cropcare/saved_crops.html' %}
+      </div>
+    </section>
+
+<article id="live-weather" data-url="{% url 'cropcare:weather' %}" class="bg-warm-cream rounded-md border border-outline-variant p-gutter-lg shadow-sm flex flex-col gap-2">
+  <h3 class="font-headline text-title-lg text-on-surface" data-w="title">Weather Update</h3>
+  <div class="no-i18n" id="weather-place"></div>
+  <button type="button" id="weather-gps" class="bg-light-green text-on-light-green rounded px-3 py-2" data-w="gps">Use my location</button>
+  <form id="weather-search" class="flex flex-wrap gap-2">
+    <input id="weather-query" class="border rounded px-2 py-1 min-w-0" maxlength="100" required placeholder="Village or city">
+    <button class="bg-primary text-on-primary rounded px-3 py-1" data-w="search">Search</button>
+  </form>
+  <div id="weather-results" class="flex flex-col gap-1"></div>
+  <div id="weather-data" aria-live="polite" class="text-body-sm"></div>
+</article>
+    <article class="bg-light-green rounded-md border border-outline-variant p-gutter-md flex items-center justify-between gap-gutter-sm">
+      <div>
+        <span class="font-headline text-title-md text-on-light-green block">Today's Farming Tip</span>
+        <span class="text-body-sm text-on-light-green block">Water plants at the root base early in the morning so leaves dry quickly and fungal spots cannot spread.</span>
+      </div>
+      <span aria-hidden="true" class="material-symbols-outlined text-headline-md text-primary shrink-0">water_drop</span>
+    </article>
+  </main>
+  {% include 'cropcare/_mobile_nav.html' with active='dashboard' %}
+</div>
+{% load static %}
+<script src="{% static 'cropcare/weather.js' %}" defer></script>
+</body>
+</html>

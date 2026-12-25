@@ -1,0 +1,19 @@
+<form method="post" action="{% url 'cropcare:logout' %}" id="cc-global-logout-form" hidden>{% csrf_token %}</form>
+<nav aria-label="Mobile navigation" class="fixed bottom-0 inset-x-0 z-40 bg-warm-cream border-t border-outline-variant px-gutter-sm py-gutter-xs grid grid-cols-4 gap-gutter-xs">
+  <a {% if active == 'dashboard' %}aria-current="page"{% endif %} class="flex flex-col items-center py-gutter-xs rounded font-label {% if active == 'dashboard' %}text-primary{% else %}text-on-surface-variant{% endif %}" href="{% url 'cropcare:dashboard' %}">
+    <span aria-hidden="true" class="material-symbols-outlined text-headline-sm" {% if active == 'dashboard' %}style="font-variation-settings: 'FILL' 1;"{% endif %}>home</span>
+    <span class="text-label-sm">Home</span>
+  </a>
+  <a {% if active == 'assistant' %}aria-current="page"{% endif %} class="flex flex-col items-center py-gutter-xs rounded font-label {% if active == 'assistant' %}text-primary{% else %}text-on-surface-variant{% endif %}" href="{% url 'cropcare:assistant' %}">
+    <span aria-hidden="true" class="material-symbols-outlined text-headline-sm" {% if active == 'assistant' %}style="font-variation-settings: 'FILL' 1;"{% endif %}>forum</span>
+    <span class="text-label-sm">AI Chat</span>
+  </a>
+  <a {% if active == 'history' %}aria-current="page"{% endif %} class="flex flex-col items-center py-gutter-xs rounded font-label {% if active == 'history' %}text-primary{% else %}text-on-surface-variant{% endif %}" href="{% url 'cropcare:history' %}">
+    <span aria-hidden="true" class="material-symbols-outlined text-headline-sm" {% if active == 'history' %}style="font-variation-settings: 'FILL' 1;"{% endif %}>history</span>
+    <span class="text-label-sm">History</span>
+  </a>
+  <a {% if active == 'settings' %}aria-current="page"{% endif %} class="flex flex-col items-center py-gutter-xs rounded font-label {% if active == 'settings' %}text-primary{% else %}text-on-surface-variant{% endif %}" href="{% url 'cropcare:settings' %}">
+    <span aria-hidden="true" class="material-symbols-outlined text-headline-sm" {% if active == 'settings' %}style="font-variation-settings: 'FILL' 1;"{% endif %}>settings</span>
+    <span class="text-label-sm">Settings</span>
+  </a>
+</nav>

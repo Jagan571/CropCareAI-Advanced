@@ -1,0 +1,122 @@
+{% load static %}
+<!DOCTYPE html>
+<html data-layout="web" data-page="scan" data-server-lang="{{ current_language }}" data-auth="1" lang="{{ current_lang_iso }}">
+<head>
+  <title>Leaf Disease Scanner — CropCare AI</title>
+  {% include 'cropcare/_head_assets.html' %}
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+<div class="min-h-screen flex">
+  {% include 'cropcare/_web_sidebar.html' with active='scan' %}
+  <main class="flex-1 p-gutter-md md:p-gutter-xl pb-24 lg:pb-gutter-xl">
+    <div class="max-w-4xl mx-auto flex flex-col gap-gutter-lg">
+      <header class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div>
+          <a href="{% url 'cropcare:dashboard' %}" class="inline-flex items-center gap-1 text-primary font-label text-label-md mb-2 lg:hidden">
+            <span aria-hidden="true" class="material-symbols-outlined text-title-md">arrow_back</span>
+            <span>Back to Dashboard</span>
+          </a>
+          <h1 class="font-headline text-headline-lg text-on-surface">Leaf Disease Scanner</h1>
+          <p class="text-body-md text-on-surface-variant">Upload a clear leaf photo (JPEG, PNG or WebP, up to 5 MB).</p>
+        </div>
+        <a href="{% url 'cropcare:assistant' %}" class="inline-flex items-center gap-2 px-gutter-lg py-2.5 rounded bg-light-green text-on-light-green border border-outline-variant font-label text-label-md hover:bg-surface-container-high">
+          <span aria-hidden="true" class="material-symbols-outlined text-title-lg">forum</span>
+          <span>AI Assistant</span>
+        </a>
+      </header>
+
+      {% if prediction_error %}
+      <div class="p-gutter-md rounded-md bg-error-container text-on-error-container border border-error/30 text-body-md">
+        Prediction failed. Check the server terminal for details.
+      </div>
+      {% endif %}
+      {% if model_missing %}
+      <div class="p-gutter-md rounded-md bg-warning-container text-on-warning-container border border-warning/30 text-body-md">
+        Image saved, but trained local model files (models/leaf.keras &amp; labels.json) are missing.
+      </div>
+      {% endif %}
+
+      <section class="bg-warm-cream rounded-lg border border-outline-variant p-gutter-lg md:p-gutter-xl shadow-sm">
+        <form method="post" enctype="multipart/form-data" class="flex flex-col gap-gutter-md" id="scan-upload-form">
+          {% csrf_token %}
+          <label class="block border-2 border-dashed border-outline rounded-lg p-gutter-lg text-center bg-white hover:bg-light-green/40 cursor-pointer transition-colors">
+            <span aria-hidden="true" class="material-symbols-outlined text-4xl text-primary block mx-auto mb-2">add_photo_alternate</span>
+            <span class="font-headline text-title-md text-on-surface block mb-2">Upload Leaf Photo</span>
+            {{ form.image }}
+            {% if form.image.errors %}<div class="text-error text-body-sm mt-2">{{ form.image.errors }}</div>{% endif %}
+          </label>
+          <div id="scan-preview-wrap" hidden class="flex items-center gap-4 p-3 rounded bg-light-green border border-outline-variant">
+            <img id="scan-preview-img" src="" alt="Preview" class="w-24 h-24 object-cover rounded border border-outline-variant"/>
+            <span id="scan-preview-name" class="text-body-sm text-on-light-green break-all"></span>
+          </div>
+          <button type="submit" id="scan-submit-btn" class="self-start inline-flex items-center gap-2 min-h-12 px-gutter-xl py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-secondary cursor-pointer">
+            <span aria-hidden="true" class="material-symbols-outlined">science</span>
+            <span>Scan &amp; Analyze</span>
+          </button>
+        </form>
+      </section>
+
+      <section class="flex flex-col gap-gutter-md">
+        <h2 class="font-headline text-headline-sm text-on-surface">Scan history</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+          {% for scan in scans %}
+          <article class="bg-warm-cream rounded-md border border-outline-variant p-gutter-md flex gap-gutter-md items-start shadow-sm">
+            <img src="{% url 'cropcare:scan_image' scan.pk %}" alt="{{ scan.display_name }}" class="w-20 h-20 rounded object-cover border border-outline-variant shrink-0"/>
+            <div class="min-w-0 flex-1 flex flex-col gap-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                {% if scan.disease_name %}
+                  <span class="px-2 py-0.5 rounded-full text-label-sm font-label {% if scan.is_healthy %}bg-light-green text-on-light-green{% elif scan.is_uncertain %}bg-warning-container text-on-warning-container{% else %}bg-light-green text-on-light-green{% endif %}">
+                    {{ scan.display_crop }}
+                  </span>
+                  <span class="px-2 py-0.5 rounded-full bg-white border border-outline-variant text-label-sm tabular-nums">
+                    {{ scan.confidence|floatformat:1 }}%
+                  </span>
+                {% else %}
+                  <span class="text-label-sm text-on-surface-variant">Awaiting prediction</span>
+                {% endif %}
+              </div>
+              <h3 class="font-headline text-title-md text-on-surface truncate">{{ scan.display_disease|default:"Pending" }}</h3>
+              <p class="text-label-sm text-on-surface-variant tabular-nums">{{ scan.created_at|date:"M d, Y · g:i A" }}</p>
+              <div class="flex flex-wrap items-center gap-2 mt-1">
+                {% if scan.disease_name %}
+                <a href="{% url 'cropcare:disease_detail' scan.pk %}" class="text-primary font-label text-label-sm hover:underline">View Report</a>
+                {% endif %}
+                <form method="post" action="{% url 'cropcare:delete_scan' scan.pk %}" onsubmit="return confirm('Delete this scan?');">
+                  {% csrf_token %}
+                  <button type="submit" class="text-error font-label text-label-sm hover:underline cursor-pointer">Delete</button>
+                </form>
+              </div>
+            </div>
+          </article>
+          {% empty %}
+          <p class="text-body-md text-on-surface-variant">No images uploaded yet.</p>
+          {% endfor %}
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+<div class="lg:hidden">{% include 'cropcare/_mobile_nav.html' with active='history' %}</div>
+<script>
+  const fi = document.querySelector('.cc-file-input');
+  if (fi) {
+    fi.addEventListener('change', () => {
+      const f = fi.files[0];
+      const wrap = document.getElementById('scan-preview-wrap');
+      if (f && wrap) {
+        document.getElementById('scan-preview-img').src = URL.createObjectURL(f);
+        document.getElementById('scan-preview-name').textContent = f.name;
+        wrap.hidden = false;
+      }
+    });
+  }
+  const frm = document.getElementById('scan-upload-form');
+  if (frm) {
+    frm.addEventListener('submit', () => {
+      const btn = document.getElementById('scan-submit-btn');
+      if (btn) { btn.disabled = true; btn.classList.add('opacity-60'); }
+    });
+  }
+</script>
+</body>
+</html>

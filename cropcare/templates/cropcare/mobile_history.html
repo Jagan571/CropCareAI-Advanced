@@ -1,0 +1,128 @@
+{% load static %}
+<!DOCTYPE html>
+<html data-layout="mobile" data-page="history" data-server-lang="{{ current_language }}" data-auth="1" lang="{{ current_lang_iso }}">
+<head>
+  <title>CropCare AI — History &amp; Settings</title>
+  {% include 'cropcare/_head_assets.html' %}
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+<div class="min-h-screen flex flex-col pb-24">
+  <header class="bg-warm-cream border-b border-outline-variant px-gutter-md py-gutter-sm flex items-center justify-between sticky top-0 z-30">
+    <div class="flex items-center gap-gutter-sm">
+      <div class="w-9 h-9 rounded-md bg-primary text-on-primary flex items-center justify-center">
+        <span aria-hidden="true" class="material-symbols-outlined text-title-lg" style="font-variation-settings: 'FILL' 1;">eco</span>
+      </div>
+      <span class="font-headline text-title-md text-on-surface">History &amp; Settings</span>
+    </div>
+    <div class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline font-bold text-label-sm no-i18n">{{ user_initials }}</div>
+  </header>
+
+  <main class="flex-1 p-gutter-md flex flex-col gap-gutter-lg">
+    {% if messages %}
+    <div class="flex flex-col gap-2" role="status">
+      {% for msg in messages %}
+      <div class="p-3 rounded border text-body-sm {% if msg.tags == 'error' %}bg-error-container text-on-error-container border-error/30{% else %}bg-light-green text-on-light-green border-primary/30{% endif %}">{{ msg }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <a href="{% url 'cropcare:scan' %}" class="w-full min-h-11 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md flex items-center justify-center gap-2">
+      <span aria-hidden="true" class="material-symbols-outlined text-title-lg">photo_camera</span>
+      <span>Upload Leaf / Scan History</span>
+    </a>
+
+    <!-- Dynamic User Profile Form -->
+    <section class="bg-warm-cream rounded-lg border border-outline-variant p-gutter-md flex flex-col gap-3">
+      <h2 class="font-headline text-title-md text-on-surface">User Profile</h2>
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline font-bold no-i18n">{{ user_initials }}</div>
+        <div class="min-w-0">
+          <p class="font-headline text-title-md text-on-surface truncate no-i18n">{{ user_display_name }}</p>
+          <p class="text-label-sm text-on-surface-variant truncate no-i18n">@{{ request.user.username }}{% if request.user.email %} · {{ request.user.email }}{% endif %}</p>
+        </div>
+      </div>
+      <form method="post" action="{% url 'cropcare:update_profile' %}" class="flex flex-col gap-2">
+        {% csrf_token %}
+        <input type="hidden" name="language" id="profile-language-input" value="{{ current_language }}"/>
+        <input type="hidden" name="preferences_present" value="1"/>
+        <label class="flex flex-col gap-1">
+          <span class="text-label-sm font-label">Display Name</span>
+          <input name="full_name" class="min-h-10 px-3 py-1.5 bg-white border border-outline-variant rounded text-body-sm" type="text" maxlength="150" value="{{ farmer_profile.full_name|default:request.user.get_full_name }}" placeholder="{{ request.user.username }}"/>
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="text-label-sm font-label">Email Address</span>
+          <input name="email" class="min-h-10 px-3 py-1.5 bg-white border border-outline-variant rounded text-body-sm" type="email" maxlength="254" value="{{ request.user.email }}" placeholder="farmer@example.com"/>
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="text-label-sm font-label">Location / District</span>
+          <input name="location" class="min-h-10 px-3 py-1.5 bg-white border border-outline-variant rounded text-body-sm" type="text" maxlength="200" value="{{ farmer_profile.location }}" placeholder="District, State"/>
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="text-label-sm font-label">Farm Size (e.g. 4 Acres)</span>
+          <input name="farm_size" class="min-h-10 px-3 py-1.5 bg-white border border-outline-variant rounded text-body-sm" type="text" maxlength="60" value="{{ farmer_profile.farm_size }}" placeholder="4 Acres"/>
+        </label>
+        <label class="flex items-center justify-between py-1">
+          <span class="text-body-sm">Voice answer auto-play</span>
+          <input name="auto_play_voice" {% if auto_play_voice %}checked{% endif %} type="checkbox" class="w-5 h-5 rounded text-primary"/>
+        </label>
+        <label class="flex items-center justify-between py-1">
+          <span class="text-body-sm">Weather &amp; pest alerts</span>
+          <input name="weather_alerts" {% if weather_alerts %}checked{% endif %} type="checkbox" class="w-5 h-5 rounded text-primary"/>
+        </label>
+        <button type="submit" class="mt-1 min-h-11 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md cursor-pointer">Save Profile</button>
+      </form>
+    </section>
+
+    <!-- Language Settings -->
+    <section class="bg-warm-cream rounded-lg border border-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+      <h2 class="font-headline text-title-md text-on-surface">Language Settings</h2>
+      <div class="flex flex-wrap gap-1.5">
+        <button class="lang-opt px-3 py-2 rounded bg-white border border-outline-variant text-on-surface font-label text-label-sm cursor-pointer" data-lang="English" type="button">English</button>
+        <button class="lang-opt px-3 py-2 rounded bg-white border border-outline-variant text-on-surface font-label text-label-sm cursor-pointer" data-lang="Telugu" type="button">తెలుగు</button>
+        <button class="lang-opt px-3 py-2 rounded bg-white border border-outline-variant text-on-surface font-label text-label-sm cursor-pointer" data-lang="Hindi" type="button">हिन्दी</button>
+        <button class="lang-opt px-3 py-2 rounded bg-white border border-outline-variant text-on-surface font-label text-label-sm cursor-pointer" data-lang="Tamil" type="button">தமிழ்</button>
+        <button class="lang-opt px-3 py-2 rounded bg-white border border-outline-variant text-on-surface font-label text-label-sm cursor-pointer" data-lang="Kannada" type="button">ಕನ್ನಡ</button>
+      </div>
+    </section>
+
+    <!-- Real Previous Conversations -->
+    <section class="flex flex-col gap-gutter-sm">
+      <h2 class="font-headline text-title-lg text-on-surface">Previous Conversations</h2>
+      {% for c in conversations %}
+      <article class="bg-warm-cream rounded-md border border-outline-variant p-gutter-sm flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          {% if c.thumb_url %}<img alt="{{ c.title }}" class="w-12 h-12 rounded object-cover shrink-0" src="{{ c.thumb_url }}"/>{% endif %}
+          <div class="min-w-0">
+            <h3 class="font-headline text-title-md text-on-surface truncate no-i18n">{{ c.title }}</h3>
+            <span class="font-mono text-label-sm text-on-surface-variant tabular-nums no-i18n">{{ c.updated_at|date:"M d · g:i A" }}</span>
+          </div>
+        </div>
+        <a href="{{ c.continue_url }}" class="px-3 py-1.5 rounded bg-light-green text-on-light-green font-label text-label-sm shrink-0">Open</a>
+      </article>
+      {% empty %}
+      <p class="text-body-sm text-on-surface-variant bg-warm-cream rounded p-3 border border-outline-variant">No conversations saved yet. Start chatting with CropCare AI!</p>
+      {% endfor %}
+    </section>
+
+    <!-- Manage Crops & Sign Out -->
+    <section class="flex flex-col gap-2">
+      <a href="{% url 'cropcare:crops' %}" class="w-full bg-warm-cream rounded-md border border-outline-variant p-gutter-md flex items-center justify-between">
+        <span class="flex items-center gap-2 font-label text-label-lg text-on-surface">
+          <span aria-hidden="true" class="material-symbols-outlined text-primary">eco</span>
+          <span>Manage My Crops ({{ user_crops_count }})</span>
+        </span>
+        <span aria-hidden="true" class="material-symbols-outlined text-on-surface-variant">chevron_right</span>
+      </a>
+      <form method="post" action="{% url 'cropcare:logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="w-full bg-error-container text-error rounded-md border border-error/20 p-gutter-md font-label text-label-lg flex items-center justify-center gap-2 cursor-pointer">
+          <span aria-hidden="true" class="material-symbols-outlined">logout</span>
+          <span>Sign out</span>
+        </button>
+      </form>
+    </section>
+  </main>
+  {% include 'cropcare/_mobile_nav.html' with active='settings' %}
+</div>
+</body>
+</html>

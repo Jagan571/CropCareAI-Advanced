@@ -1,0 +1,112 @@
+{% load static %}
+<!DOCTYPE html>
+<html data-layout="web" data-page="tips" data-server-lang="{{ current_language }}" data-auth="1" lang="{{ current_lang_iso }}">
+<head>
+  <title>Crop Health &amp; Farming Tips — CropCare AI</title>
+  {% include 'cropcare/_head_assets.html' %}
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+<div class="min-h-screen flex">
+  {% include 'cropcare/_web_sidebar.html' with active='tips' %}
+  <main class="flex-1 p-gutter-md md:p-gutter-xl pb-24 lg:pb-gutter-xl">
+    <div class="max-w-5xl mx-auto flex flex-col gap-gutter-xl">
+      <header class="flex flex-col gap-gutter-sm">
+        <a href="{% url 'cropcare:dashboard' %}" class="inline-flex items-center gap-1 text-primary font-label text-label-md lg:hidden">
+          <span aria-hidden="true" class="material-symbols-outlined text-title-md">arrow_back</span>
+          <span>Back to Dashboard</span>
+        </a>
+        <h1 class="font-headline text-headline-lg text-on-surface">Crop Health &amp; Farming Tips</h1>
+        <p class="text-body-md text-on-surface-variant">Tailored guides, common disease photos, and seasonal care for your crops.</p>
+      </header>
+
+      <!-- Working Crop Filter Tabs -->
+      <div aria-label="Selected crops" class="inline-flex flex-wrap items-center gap-2 p-1.5 bg-warm-cream rounded-md border border-outline-variant self-start" role="tablist">
+        <button aria-selected="true" data-tip-filter="all" class="px-gutter-lg py-2 rounded bg-primary text-on-primary font-label text-label-md cursor-pointer" role="tab" type="button">All My Crops</button>
+        <button aria-selected="false" data-tip-filter="Rice" class="px-gutter-lg py-2 rounded text-on-surface-variant hover:bg-light-green font-label text-label-md cursor-pointer" role="tab" type="button">Rice</button>
+        <button aria-selected="false" data-tip-filter="Tomato" class="px-gutter-lg py-2 rounded text-on-surface-variant hover:bg-light-green font-label text-label-md cursor-pointer" role="tab" type="button">Tomato</button>
+        <button aria-selected="false" data-tip-filter="Chilli" class="px-gutter-lg py-2 rounded text-on-surface-variant hover:bg-light-green font-label text-label-md cursor-pointer" role="tab" type="button">Chilli</button>
+        <button aria-selected="false" data-tip-filter="Cotton" class="px-gutter-lg py-2 rounded text-on-surface-variant hover:bg-light-green font-label text-label-md cursor-pointer" role="tab" type="button">Cotton</button>
+      </div>
+
+      <!-- Crop-wise Common Diseases -->
+      <section class="flex flex-col gap-gutter-md">
+        <h2 class="font-headline text-headline-md text-on-surface">Common Diseases to Watch</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
+          <article data-tip-crop="Rice" class="bg-warm-cream rounded-md border border-outline-variant overflow-hidden shadow-sm flex flex-col h-full">
+            <img alt="Rice Leaf Blast symptoms" class="w-full h-48 object-cover" src="{% static 'cropcare/images/2a9df3aa184d2859.webp' %}"/>
+            <div class="p-gutter-lg flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-light-green text-on-light-green font-label text-label-sm">Rice</span>
+                <span class="text-label-sm text-on-surface-variant">High humidity risk</span>
+              </div>
+              <h3 class="font-headline text-title-lg text-on-surface">Rice Leaf Blast</h3>
+              <p class="text-body-sm text-on-surface-variant"><strong>Symptoms:</strong> Diamond-shaped brown spots with gray centers on leaves.</p>
+              <p class="text-body-sm text-on-surface"><strong>Prevention:</strong> Avoid excess nitrogen fertilizer and maintain clean field bunds.</p>
+            </div>
+          </article>
+          <article data-tip-crop="Tomato" class="bg-warm-cream rounded-md border border-outline-variant overflow-hidden shadow-sm flex flex-col h-full">
+            <img alt="Tomato Early Blight symptoms" class="w-full h-48 object-cover" src="{% static 'cropcare/images/1aa452f9c12a3cb7.webp' %}"/>
+            <div class="p-gutter-lg flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-light-green text-on-light-green font-label text-label-sm">Tomato</span>
+                <span class="text-label-sm text-on-surface-variant">Warm weather risk</span>
+              </div>
+              <h3 class="font-headline text-title-lg text-on-surface">Tomato Early Blight</h3>
+              <p class="text-body-sm text-on-surface-variant"><strong>Symptoms:</strong> Dark concentric rings with yellow borders on lower leaves.</p>
+              <p class="text-body-sm text-on-surface"><strong>Prevention:</strong> Mulch around plants and water at the base in the morning.</p>
+            </div>
+          </article>
+          <article data-tip-crop="Chilli" class="bg-warm-cream rounded-md border border-outline-variant overflow-hidden shadow-sm flex flex-col h-full">
+            <img alt="Chilli plant care" class="w-full h-48 object-cover" src="{% static 'cropcare/images/564d28031b1f1330.webp' %}"/>
+            <div class="p-gutter-lg flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-light-green text-on-light-green font-label text-label-sm">Chilli</span>
+                <span class="text-label-sm text-on-surface-variant">Pest vector risk</span>
+              </div>
+              <h3 class="font-headline text-title-lg text-on-surface">Chilli Leaf Curl</h3>
+              <p class="text-body-sm text-on-surface-variant"><strong>Symptoms:</strong> Upward or downward curling of young leaves with stunted growth.</p>
+              <p class="text-body-sm text-on-surface"><strong>Prevention:</strong> Use yellow sticky traps and consult local experts for thrips/whitefly control.</p>
+            </div>
+          </article>
+          <article data-tip-crop="Cotton" class="bg-warm-cream rounded-md border border-outline-variant overflow-hidden shadow-sm flex flex-col h-full">
+            <img alt="Cotton field monitoring" class="w-full h-48 object-cover" src="{% static 'cropcare/images/9ea3a8e0c3c83a4b.webp' %}"/>
+            <div class="p-gutter-lg flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-light-green text-on-light-green font-label text-label-sm">Cotton</span>
+                <span class="text-label-sm text-on-surface-variant">Warm weather risk</span>
+              </div>
+              <h3 class="font-headline text-title-lg text-on-surface">Cotton Bollworm &amp; Leaf Spot</h3>
+              <p class="text-body-sm text-on-surface-variant"><strong>Symptoms:</strong> Holes in young squares/bolls and angular brown spots on leaves.</p>
+              <p class="text-body-sm text-on-surface"><strong>Prevention:</strong> Scout weekly, keep field edges clean, and practice crop rotation.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Seasonal Farming Tips -->
+      <section class="flex flex-col gap-gutter-md">
+        <h2 class="font-headline text-headline-md text-on-surface">Seasonal Farming Tips</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+          <article class="bg-light-green rounded-md border border-outline-variant p-gutter-lg flex flex-col gap-2 h-full">
+            <span aria-hidden="true" class="material-symbols-outlined text-headline-md text-primary">water_drop</span>
+            <h3 class="font-headline text-title-md text-on-light-green">Morning Irrigation</h3>
+            <p class="text-body-sm text-on-light-green">Water before 9 AM so leaves dry in sunlight, cutting fungal spread sharply.</p>
+          </article>
+          <article class="bg-warm-cream rounded-md border border-outline-variant p-gutter-lg flex flex-col gap-2 h-full">
+            <span aria-hidden="true" class="material-symbols-outlined text-headline-md text-primary">compost</span>
+            <h3 class="font-headline text-title-md text-on-surface">Balanced Compost</h3>
+            <p class="text-body-sm text-on-surface-variant">Mix well-rotted farmyard manure before planting to strengthen roots and soil health.</p>
+          </article>
+          <article class="bg-warm-cream rounded-md border border-outline-variant p-gutter-lg flex flex-col gap-2 h-full">
+            <span aria-hidden="true" class="material-symbols-outlined text-headline-md text-primary">search</span>
+            <h3 class="font-headline text-title-md text-on-surface">Weekly Leaf Check</h3>
+            <p class="text-body-sm text-on-surface-variant">Inspect the undersides of 5 leaves per plot every week for early pests and spots.</p>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+<div class="lg:hidden">{% include 'cropcare/_mobile_nav.html' with active='dashboard' %}</div>
+</body>
+</html>

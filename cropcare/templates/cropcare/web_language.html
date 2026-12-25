@@ -1,0 +1,109 @@
+{% load static %}
+<!DOCTYPE html>
+<html data-layout="web" data-page="language" data-server-lang="{{ current_language }}" data-auth="{% if request.user.is_authenticated %}1{% else %}0{% endif %}" lang="{{ current_lang_iso }}">
+<head>
+  <title>Welcome to CropCare AI — Language Selection</title>
+  {% include 'cropcare/_head_assets.html' %}
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+<div class="min-h-screen flex flex-col lg:flex-row">
+  <section class="relative lg:w-5/12 bg-primary text-on-primary flex flex-col justify-between p-gutter-xl overflow-hidden">
+    <div class="relative z-10 flex items-center gap-gutter-md">
+      <div class="w-12 h-12 rounded-md bg-warm-cream text-primary flex items-center justify-center shadow-sm">
+        <span aria-hidden="true" class="material-symbols-outlined text-headline-md" style="font-variation-settings: 'FILL' 1;">eco</span>
+      </div>
+      <div>
+        <span class="font-headline text-headline-sm text-on-primary block no-i18n">CropCare AI</span>
+        <span class="font-body text-body-sm text-light-green block">Smart Farming, Healthy Crops</span>
+      </div>
+    </div>
+    <div class="relative z-10 my-gutter-xl">
+      <div class="rounded-lg overflow-hidden border-2 border-light-green shadow-md bg-warm-cream">
+        <img alt="Farmer in green agricultural fields at sunrise" class="w-full h-72 object-cover" src="{% static 'cropcare/images/bb5773265ec271e1.webp' %}"/>
+      </div>
+      <div class="mt-gutter-lg flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-on-primary text-balance">Instant crop help in your own language</h2>
+        <p class="text-body-md text-light-green text-pretty max-w-prose">Snap a photo of any leaf, ask by voice or text, and get clear treatment steps you can trust on the farm.</p>
+      </div>
+    </div>
+    <div class="relative z-10 flex flex-wrap items-center gap-gutter-md text-body-sm text-light-green">
+      <span class="inline-flex items-center gap-1"><span aria-hidden="true" class="material-symbols-outlined text-title-md">photo_camera</span><span>Leaf Scan</span></span>
+      <span class="inline-flex items-center gap-1"><span aria-hidden="true" class="material-symbols-outlined text-title-md">mic</span><span>Voice Questions</span></span>
+      <span class="inline-flex items-center gap-1"><span aria-hidden="true" class="material-symbols-outlined text-title-md">volume_up</span><span>Audio Answers</span></span>
+    </div>
+  </section>
+  <main class="flex-1 flex items-center justify-center p-gutter-xl bg-background">
+    <div class="w-full max-w-2xl bg-warm-cream rounded-xl border border-outline-variant p-gutter-xl shadow-sm flex flex-col gap-gutter-xl">
+      <header class="flex flex-col gap-gutter-sm">
+        <span class="inline-flex items-center self-start gap-1 px-gutter-md py-1 rounded-full bg-light-green text-on-light-green font-label text-label-sm">
+          <span aria-hidden="true" class="material-symbols-outlined text-label-lg">translate</span>
+          <span>Step 1 of 1 — Choose Language</span>
+        </span>
+        <h1 class="font-headline text-display-lg text-on-surface text-balance">Welcome to CropCare AI!</h1>
+        <p class="text-body-lg text-on-surface-variant text-pretty">Your Multilingual Agricultural Assistant. Select your preferred language to continue.</p>
+      </header>
+      <div aria-label="Select application language" class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md" role="radiogroup">
+        <button aria-checked="true" class="lang-card text-left bg-light-green rounded-md border-2 border-primary p-gutter-lg shadow-sm flex items-center justify-between gap-gutter-md cursor-pointer" data-lang="English" onclick="selectLanguage(this, 'English')" role="radio" type="button">
+          <div><span class="font-headline text-title-lg text-on-light-green block">English</span><span class="text-body-sm text-on-light-green block">English</span></div>
+          <span aria-hidden="true" class="lang-check material-symbols-outlined text-headline-sm text-primary" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+        </button>
+        <button aria-checked="false" class="lang-card text-left bg-white rounded-md border border-outline-variant p-gutter-lg hover:border-primary hover:bg-light-green flex items-center justify-between gap-gutter-md cursor-pointer" data-lang="Telugu" onclick="selectLanguage(this, 'తెలుగు (Telugu)')" role="radio" type="button">
+          <div><span class="font-headline text-title-lg text-on-surface block">తెలుగు</span><span class="text-body-sm text-on-surface-variant block">Telugu</span></div>
+          <span aria-hidden="true" class="lang-check material-symbols-outlined text-headline-sm text-outline">radio_button_unchecked</span>
+        </button>
+        <button aria-checked="false" class="lang-card text-left bg-white rounded-md border border-outline-variant p-gutter-lg hover:border-primary hover:bg-light-green flex items-center justify-between gap-gutter-md cursor-pointer" data-lang="Hindi" onclick="selectLanguage(this, 'हिन्दी (Hindi)')" role="radio" type="button">
+          <div><span class="font-headline text-title-lg text-on-surface block">हिन्दी</span><span class="text-body-sm text-on-surface-variant block">Hindi</span></div>
+          <span aria-hidden="true" class="lang-check material-symbols-outlined text-headline-sm text-outline">radio_button_unchecked</span>
+        </button>
+        <button aria-checked="false" class="lang-card text-left bg-white rounded-md border border-outline-variant p-gutter-lg hover:border-primary hover:bg-light-green flex items-center justify-between gap-gutter-md cursor-pointer" data-lang="Tamil" onclick="selectLanguage(this, 'தமிழ் (Tamil)')" role="radio" type="button">
+          <div><span class="font-headline text-title-lg text-on-surface block">தமிழ்</span><span class="text-body-sm text-on-surface-variant block">Tamil</span></div>
+          <span aria-hidden="true" class="lang-check material-symbols-outlined text-headline-sm text-outline">radio_button_unchecked</span>
+        </button>
+        <button aria-checked="false" class="lang-card text-left bg-white rounded-md border border-outline-variant p-gutter-lg hover:border-primary hover:bg-light-green flex items-center justify-between gap-gutter-md cursor-pointer" data-lang="Kannada" onclick="selectLanguage(this, 'ಕನ್ನಡ (Kannada)')" role="radio" type="button">
+          <div><span class="font-headline text-title-lg text-on-surface block">ಕನ್ನಡ</span><span class="text-body-sm text-on-surface-variant block">Kannada</span></div>
+          <span aria-hidden="true" class="lang-check material-symbols-outlined text-headline-sm text-outline">radio_button_unchecked</span>
+        </button>
+      </div>
+      <footer class="flex flex-col sm:flex-row items-center justify-between gap-gutter-md pt-gutter-md border-t border-outline-variant">
+        <p class="text-body-sm text-on-surface-variant" id="selected-lang-note">
+          <span>Selected:</span> <strong id="selected-lang-name" class="text-on-surface no-i18n">English</strong> <span>(you can change this anytime in Settings)</span>
+        </p>
+        <button class="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-2 min-h-14 px-gutter-xl py-gutter-md bg-primary text-on-primary rounded font-label shadow-sm hover:bg-secondary cursor-pointer" type="button">
+          <span class="text-label-lg">Continue</span>
+          <span aria-hidden="true" class="material-symbols-outlined text-title-lg">arrow_forward</span>
+        </button>
+      </footer>
+    </div>
+  </main>
+</div>
+<script>
+  function selectLanguage(btn, label) {
+    document.querySelectorAll('.lang-card').forEach(function (card) {
+      card.setAttribute('aria-checked', 'false');
+      card.classList.remove('bg-light-green', 'border-2', 'border-primary');
+      card.classList.add('bg-white', 'border', 'border-outline-variant');
+      var icon = card.querySelector('.lang-check');
+      if (icon) {
+        icon.textContent = 'radio_button_unchecked';
+        icon.style.fontVariationSettings = '';
+        icon.classList.remove('text-primary');
+        icon.classList.add('text-outline');
+      }
+    });
+    btn.setAttribute('aria-checked', 'true');
+    btn.classList.remove('bg-white', 'border', 'border-outline-variant');
+    btn.classList.add('bg-light-green', 'border-2', 'border-primary');
+    var activeIcon = btn.querySelector('.lang-check');
+    if (activeIcon) {
+      activeIcon.textContent = 'check_circle';
+      activeIcon.style.fontVariationSettings = "'FILL' 1";
+      activeIcon.classList.remove('text-outline');
+      activeIcon.classList.add('text-primary');
+    }
+    var nameEl = document.getElementById('selected-lang-name');
+    if (nameEl) nameEl.textContent = label;
+  }
+</script>
+{% csrf_token %}
+</body>
+</html>

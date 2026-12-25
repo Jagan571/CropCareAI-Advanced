@@ -1,0 +1,105 @@
+{% load static %}
+<!DOCTYPE html>
+<html data-layout="web" data-page="history" data-server-lang="{{ current_language }}" data-auth="1" lang="{{ current_lang_iso }}">
+<head>
+  <title>Chat History — CropCare AI</title>
+  {% include 'cropcare/_head_assets.html' %}
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+<div class="min-h-screen flex">
+  {% include 'cropcare/_web_sidebar.html' with active='history' %}
+  <main class="flex-1 p-gutter-md md:p-gutter-xl">
+    <div class="max-w-4xl mx-auto flex flex-col gap-gutter-xl">
+      <header class="flex flex-col gap-gutter-md">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div>
+            <h1 class="font-headline text-headline-lg text-on-surface">Chat History</h1>
+            <p class="text-body-md text-on-surface-variant">Revisit your past plant diagnoses and continue any conversation with CropCare AI.</p>
+          </div>
+          <a href="{% url 'cropcare:scan' %}" class="inline-flex items-center gap-2 min-h-11 px-gutter-lg py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-secondary">
+            <span aria-hidden="true" class="material-symbols-outlined text-title-lg">photo_camera</span>
+            <span>Upload Leaf Photo</span>
+          </a>
+        </div>
+        <div class="relative flex items-center">
+          <span aria-hidden="true" class="material-symbols-outlined absolute left-gutter-md text-on-surface-variant text-title-lg pointer-events-none">search</span>
+          <input class="w-full min-h-12 pl-12 pr-gutter-md py-gutter-sm bg-warm-cream text-on-surface border border-outline-variant rounded focus:border-primary focus:ring-2 focus:ring-light-green placeholder:text-on-surface-variant font-body text-body-md" oninput="filterChats(this.value)" placeholder="Search previous chats by crop, disease, or question..." type="search"/>
+        </div>
+      </header>
+
+      <!-- Real Saved Conversations -->
+      <section class="flex flex-col gap-gutter-md" id="history-list">
+        <h2 class="font-headline text-headline-sm text-on-surface">Previous Conversations</h2>
+        {% for c in conversations %}
+        <article class="history-item bg-warm-cream rounded-md border border-outline-variant p-gutter-lg shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+          <div class="flex items-start gap-gutter-md min-w-0">
+            {% if c.thumb_url %}
+              <img alt="{{ c.title }}" class="w-16 h-16 rounded object-cover border border-outline-variant shrink-0" src="{{ c.thumb_url }}"/>
+            {% else %}
+              <div class="w-16 h-16 rounded bg-light-green text-primary flex items-center justify-center border border-outline-variant shrink-0">
+                <span aria-hidden="true" class="material-symbols-outlined text-2xl">forum</span>
+              </div>
+            {% endif %}
+            <div class="flex flex-col gap-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="font-headline text-title-lg text-on-surface truncate no-i18n">{{ c.title }}</h3>
+                {% if c.crop_tag %}<span class="px-2.5 py-0.5 rounded-full bg-light-green text-on-light-green font-label text-label-sm no-i18n">{{ c.crop_tag }}</span>{% endif %}
+                <span class="px-2.5 py-0.5 rounded-full bg-background border border-outline-variant text-on-surface-variant font-label text-label-sm no-i18n">{{ c.language }}</span>
+              </div>
+              {% if c.preview %}<p class="text-body-sm text-on-surface-variant truncate no-i18n">{{ c.preview }}</p>{% endif %}
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums no-i18n">{{ c.updated_at|date:"M d, Y · g:i A" }} · {{ c.message_count }} msgs</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <a href="{{ c.continue_url }}" class="inline-flex items-center gap-1 min-h-10 px-gutter-md py-1 rounded bg-primary text-on-primary font-label text-label-md hover:bg-secondary">
+              <span>Continue</span>
+              <span aria-hidden="true" class="material-symbols-outlined text-title-md">arrow_forward</span>
+            </a>
+            <form method="post" action="{% url 'cropcare:delete_conversation' c.id %}" onsubmit="return confirm('Delete this conversation?');">
+              {% csrf_token %}
+              <button aria-label="Delete" class="inline-flex items-center justify-center w-10 h-10 rounded text-error hover:bg-error-container cursor-pointer" type="submit">
+                <span aria-hidden="true" class="material-symbols-outlined text-title-lg">delete</span>
+              </button>
+            </form>
+          </div>
+        </article>
+        {% empty %}
+        <div class="bg-warm-cream rounded-md border border-outline-variant p-gutter-lg text-center text-body-md text-on-surface-variant">
+          No conversations saved yet. Start chatting with CropCare AI!
+        </div>
+        {% endfor %}
+      </section>
+
+      <!-- Real Saved Leaf Scans -->
+      <section class="flex flex-col gap-gutter-md">
+        <h2 class="font-headline text-headline-sm text-on-surface">Recent Leaf Scans</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+          {% for s in recent_scans %}
+          <article class="history-item bg-warm-cream rounded-md border border-outline-variant p-gutter-md flex gap-gutter-md items-center shadow-sm">
+            <img src="{{ s.image_url }}" alt="{{ s.display_name }}" class="w-16 h-16 rounded object-cover border border-outline-variant shrink-0"/>
+            <div class="min-w-0 flex-1">
+              <h3 class="font-headline text-title-md text-on-surface truncate no-i18n">{{ s.display_name }}</h3>
+              <p class="text-body-sm text-on-surface-variant tabular-nums no-i18n">
+                {% if s.confidence is not None %}{{ s.confidence }}% · {% endif %}{{ s.created_at|date:"M d, Y · g:i A" }}
+              </p>
+              <a href="{{ s.detail_url }}" class="text-primary font-label text-label-sm hover:underline">View Report</a>
+            </div>
+          </article>
+          {% empty %}
+          <p class="text-body-md text-on-surface-variant">No images uploaded yet.</p>
+          {% endfor %}
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+<script>
+  function filterChats(query) {
+    var q = (query || '').toLowerCase();
+    document.querySelectorAll('.history-item').forEach(function (item) {
+      item.style.display = item.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+  }
+</script>
+</body>
+</html>

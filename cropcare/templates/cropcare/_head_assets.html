@@ -1,0 +1,95 @@
+{% load static %}
+<script>(function(){var m=window.innerWidth<768?'mobile':'web';var current=document.documentElement.dataset.layout;document.cookie='cropcare_layout='+m+'; Path=/; SameSite=Lax';if(current && current!==m && document.documentElement.dataset.page!=='tips'){location.reload();}})();</script>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-dark-green': '#087A38',
+        'on-primary-dark-green': '#FFFFFF',
+        'fresh-green': '#20B653',
+        'on-fresh-green': '#002108',
+        'light-green': '#EAF6E9',
+        'on-light-green': '#003916',
+        'warm-cream': '#FFFDF5',
+        'on-warm-cream': '#26352A',
+        'background': '#F2F5F0',
+        'on-background': '#26352A',
+        'text-main': '#26352A',
+        'white': '#FFFFFF',
+        'primary': '#087A38',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EAF6E9',
+        'on-primary-container': '#003916',
+        'secondary': '#006E2C',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#D5E7D7',
+        'on-secondary-container': '#101F15',
+        'surface': '#FFFDF5',
+        'on-surface': '#26352A',
+        'surface-container-low': '#F2F5F0',
+        'surface-container': '#EAF6E9',
+        'surface-container-high': '#D5E7D7',
+        'on-surface-variant': '#3F493F',
+        'outline': '#849587',
+        'outline-variant': '#BECABC',
+        'error': '#B91C1C',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#690005',
+        'warning': '#B56100',
+        'on-warning': '#060606',
+        'warning-container': '#FFEDE3',
+        'on-warning-container': '#4D2600',
+      },
+      borderRadius: { 'sm': '6px', 'DEFAULT': '12px', 'md': '16px', 'lg': '20px', 'xl': '28px', 'full': '9999px' },
+      spacing: { 'gutter-xs': '4px', 'gutter-sm': '8px', 'gutter-md': '16px', 'gutter-lg': '24px', 'gutter-xl': '32px', 'section': '48px', 'page-margin': '24px' },
+      fontFamily: {
+        'display': ['"Instrument Sans"', 'system-ui', 'sans-serif'],
+        'headline': ['"Instrument Sans"', 'system-ui', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'system-ui', 'sans-serif'],
+        'body': ['"Alata"', 'system-ui', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'system-ui', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: { 'state-change': '120ms', 'surface-enter': '240ms', 'surface-exit': '150ms' },
+      transitionTimingFunction: { 'state-change': 'ease-out', 'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)', 'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)' },
+    },
+  },
+};
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Alata&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet"/>
+<style>
+  .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  [hidden] { display: none !important; }
+  body { overflow-x: hidden; }
+</style>
+<script type="application/json" id="cropcare-routes">{"language":"{% url 'cropcare:language' %}","dashboard":"{% url 'cropcare:dashboard' %}","assistant":"{% url 'cropcare:assistant' %}","disease":"{% url 'cropcare:disease' %}","crops":"{% url 'cropcare:crops' %}","tips":"{% url 'cropcare:tips' %}","history":"{% url 'cropcare:history' %}","settings":"{% url 'cropcare:settings' %}","scan":"{% url 'cropcare:scan' %}","login":"{% url 'cropcare:login' %}","set_language":"{% url 'cropcare:set_language' %}"}</script>
+<script type="application/json" id="cropcare-images">{"Rice":"{% static 'cropcare/images/15d435bd8f26fb57.webp' %}","Tomato":"{% static 'cropcare/images/88857f198c34437b.webp' %}","Chilli":"{% static 'cropcare/images/564d28031b1f1330.webp' %}","Pulses":"{% static 'cropcare/images/b736f3c0d67ab4b3.webp' %}","Cotton":"{% static 'cropcare/images/9ea3a8e0c3c83a4b.webp' %}","Turmeric":"{% static 'cropcare/images/7f6a11a00f8e7767.webp' %}","Wheat":"{% static 'cropcare/images/0d5e60153ef591d6.webp' %}"}</script>
+<script defer src="{% static 'cropcare/translations.js' %}"></script>
+<script defer src="{% static 'cropcare/voice.js' %}"></script>
+<script defer src="{% static 'cropcare/app.js' %}"></script>
